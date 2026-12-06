@@ -327,8 +327,9 @@ function renderHeaderAndKpis() {
 
 function renderPills() {
   const domBox = document.getElementById("domain-pills");
+  const sortedDomains = [...REPORT.domains].sort((a, b) => a.localeCompare(b));
   domBox.innerHTML = `<span style="font-size:11px;color:var(--muted);font-weight:600;">Domain:</span>` +
-    [`all`, ...REPORT.domains].map((d) =>
+    [`all`, ...sortedDomains].map((d) =>
       `<span class="pill ${state.domain === d ? "active" : ""}" data-domain="${esc(d)}">${d === "all" ? "All Domains" : esc(d)}</span>`
     ).join("");
   domBox.querySelectorAll(".pill").forEach((el) => el.addEventListener("click", () => {

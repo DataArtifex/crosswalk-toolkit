@@ -134,8 +134,8 @@ mappings:
     target_path: "properties.<name>.fair:measurementLevel"
     match: exactMatch
     requirement: optional
-  - ir_path: structure.variables.question_text
-    target_path: "properties.<name>.fair:questionText"
+  - ir_path: questions.literal
+    target_path: "$defs/<QuestionItem> | fair:questionText"
     match: exactMatch
     requirement: optional
   - ir_path: structure.relations
@@ -227,21 +227,31 @@ mappings:
     target_path: "links[rel=statistics|frequencies] (is_weighted, weight_var)"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.pre_post_text
+  - ir_path: questions.context
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "FAIRSchema QuestionItem nodes capture question text, not separate pre/post text."
-  - ir_path: questions.interviewer_instructions
+    loss_note: "FAIRSchema QuestionItem nodes capture question text, not separate pre/post text or interviewer instructions."
+  - ir_path: questions.intent
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "Interviewer instructions are not modeled in FAIRSchema."
-  - ir_path: questions.instruments
+    loss_note: "Question intent is not modeled separately in FAIRSchema."
+  - ir_path: questions.response_domains
+    target_path: "$defs/<QuestionItem> / property schema (type, enum, range)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Represented via JSON Schema type/enum/range constraints on linked property or $defs node."
+  - ir_path: questions.grids
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "Questionnaire control flow is outside FAIRSchema scope."
+    loss_note: "Question grids are outside FAIRSchema scope."
+  - ir_path: questions.flow
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questionnaire control flow and routing are outside FAIRSchema scope."
   - ir_path: practices.variable_cascade
     target_path: "fair:conceptualVariableRef / fair:representedVariableRef / fair:instanceVariableRef"
     match: exactMatch

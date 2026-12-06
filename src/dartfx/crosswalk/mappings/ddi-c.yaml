@@ -140,7 +140,7 @@ mappings:
     target_path: "dataDscr/var/@intrvl"
     match: closeMatch
     requirement: optional
-  - ir_path: structure.variables.question_text
+  - ir_path: questions.literal
     target_path: "dataDscr/var/qstn/qstnLit"
     match: exactMatch
     requirement: optional
@@ -237,19 +237,30 @@ mappings:
     target_path: "dataDscr/var/sumStat/@wgtd | catStat/@wgtd"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.pre_post_text
-    target_path: "dataDscr/var/qstn/preQTxt | postQTxt"
+  - ir_path: questions.context
+    target_path: "dataDscr/var/qstn/preQTxt | postQTxt | ivuInstr"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.interviewer_instructions
-    target_path: "dataDscr/var/qstn/ivuInstr"
-    match: exactMatch
+  - ir_path: questions.intent
+    target_path: "dataDscr/var/txt | qstn/otherQstn"
+    match: narrowMatch
     requirement: optional
-  - ir_path: questions.instruments
+    loss_note: "DDI-Codebook has no dedicated QuestionItem/Intent element; captured only in general prose."
+  - ir_path: questions.response_domains
+    target_path: "dataDscr/var/catgry | valrng"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Response domains are attached to variables rather than modeled independently on questions."
+  - ir_path: questions.grids
+    target_path: "dataDscr/varGrp[@type='grid']"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "Variable grouping only; DDI-Codebook lacks a native QuestionGrid construct."
+  - ir_path: questions.flow
     target_path: "dataDscr/var/qstn/forward | backward"
     match: narrowMatch
     requirement: optional
-    loss_note: "DDI-C only captures inline routing hints, not full structured instrument control flow."
+    loss_note: "DDI-C captures inline routing hints only, not full structured instrument control flow."
   - ir_path: practices.variable_cascade
     target_path: null
     match: unmapped

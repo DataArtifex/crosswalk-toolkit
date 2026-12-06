@@ -24,7 +24,7 @@ facets:
     label: Keywords / Tags
     domain: descriptive
   - path: descriptive.themes
-    label: Themes / Topics / Concepts
+    label: Topical Coverage / Themes / Concepts
     domain: descriptive
   - path: descriptive.languages
     label: Metadata / Resource Languages
@@ -46,16 +46,16 @@ facets:
     domain: agents
   - path: coverage.temporal
     label: Temporal Coverage
-    domain: coverage
+    domain: descriptive
   - path: coverage.spatial
-    label: Spatial / Geographic Coverage
-    domain: coverage
+    label: Geospatial / Geographic Coverage
+    domain: descriptive
   - path: coverage.bboxes
-    label: Geographic Bounding Boxes
-    domain: coverage
+    label: Geospatial Bounding Boxes
+    domain: descriptive
   - path: coverage.universe
     label: Target Universe / Population
-    domain: coverage
+    domain: descriptive
   - path: access_and_rights.license
     label: License URI / Name
     domain: access_and_rights
@@ -131,20 +131,28 @@ facets:
     label: Foreign Keys / Table Relations
     domain: structure
     tier: core
-  - path: structure.variables.question_text
-    label: Survey Question Literal Text
+  - path: questions.literal
+    label: Question Literal Text
     domain: questions
     tier: extended
-  - path: questions.pre_post_text
-    label: Pre- & Post-Question Text
+  - path: questions.context
+    label: Question Context (Pre/Post Text & Interviewer Instructions)
     domain: questions
     tier: extended
-  - path: questions.interviewer_instructions
-    label: Interviewer Instructions
+  - path: questions.intent
+    label: Question Intent / Measurement Purpose
     domain: questions
     tier: extended
-  - path: questions.instruments
-    label: Structured Questionnaires & Control Flow
+  - path: questions.response_domains
+    label: Question Response Domains
+    domain: questions
+    tier: extended
+  - path: questions.grids
+    label: Question Grids / Matrices
+    domain: questions
+    tier: extended
+  - path: questions.flow
+    label: Questionnaire Control Flow, Routing & Instruments
     domain: questions
     tier: extended
   - path: codelists.categories

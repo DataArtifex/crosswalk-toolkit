@@ -290,6 +290,7 @@ class VariableField(BaseModel):
     question_pre_text: I18nText | None = None
     question_post_text: I18nText | None = None
     interviewer_instructions: I18nText | None = None
+    question_intent: I18nText | None = None
 
 
 class TableStructure(BaseModel):
@@ -453,11 +454,14 @@ class FairMetadataIR(BaseModel):
             if any(v.variable_group for v in self.structure.variables):
                 paths.add("structure.variable_groups")
             if any(v.question_text for v in self.structure.variables):
-                paths.add("structure.variables.question_text")
-            if any(v.question_pre_text or v.question_post_text for v in self.structure.variables):
-                paths.add("questions.pre_post_text")
-            if any(v.interviewer_instructions for v in self.structure.variables):
-                paths.add("questions.interviewer_instructions")
+                paths.add("questions.literal")
+            if any(
+                v.question_pre_text or v.question_post_text or v.interviewer_instructions
+                for v in self.structure.variables
+            ):
+                paths.add("questions.context")
+            if any(v.question_intent for v in self.structure.variables):
+                paths.add("questions.intent")
             if any(v.stats is not None for v in self.structure.variables):
                 paths.add("statistics.summary")
                 if any(v.stats is not None and v.stats.is_weighted for v in self.structure.variables):

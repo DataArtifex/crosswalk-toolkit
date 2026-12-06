@@ -179,7 +179,7 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "No variable-level measurement levels in DCAT."
-  - ir_path: structure.variables.question_text
+  - ir_path: questions.literal
     target_path: null
     match: unmapped
     requirement: optional
@@ -290,21 +290,31 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "DCAT does not model weighted statistics."
-  - ir_path: questions.pre_post_text
+  - ir_path: questions.context
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "DCAT does not model survey questions."
-  - ir_path: questions.interviewer_instructions
+    loss_note: "DCAT does not model survey question context."
+  - ir_path: questions.intent
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "DCAT does not model interviewer instructions."
-  - ir_path: questions.instruments
+    loss_note: "DCAT does not model question intent."
+  - ir_path: questions.response_domains
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "DCAT does not model structured questionnaires."
+    loss_note: "DCAT does not model question response domains."
+  - ir_path: questions.grids
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model question grids."
+  - ir_path: questions.flow
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model questionnaire control flow."
   - ir_path: practices.variable_cascade
     target_path: null
     match: unmapped

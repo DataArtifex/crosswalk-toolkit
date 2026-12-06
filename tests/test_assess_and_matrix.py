@@ -143,6 +143,13 @@ def test_coverage_report_formats_and_domain_filter() -> None:
     var_concept = next(r for r in rep.rows if r.ir_path == "structure.variables.concept_ref")
     assert var_concept.cells["croissant@1.1"].match == "exactMatch"
     assert var_concept.cells["dcat@3.0:ap-hvd"].match == "unmapped"
+    sum_stats = next(r for r in rep.rows if r.ir_path == "statistics.summary")
+    assert sum_stats.cells["croissant@1.1"].match == "exactMatch"
+    q_intent = next(r for r in rep.rows if r.ir_path == "questions.intent")
+    assert q_intent.domain == "questions"
+    assert q_intent.cells["ddi-c@2.6"].match == "narrowMatch"
+    desc_domains = {r.ir_path for r in rep.rows if r.domain == "descriptive"}
+    assert {"descriptive.themes", "coverage.temporal", "coverage.spatial", "coverage.bboxes"}.issubset(desc_domains)
     hvd_leg = next(r for r in rep.rows if r.ir_path == "access_and_rights.applicable_legislation")
     assert hvd_leg.cells["dcat@3.0:ap-hvd"].requirement == "required"
 

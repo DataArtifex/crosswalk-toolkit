@@ -134,8 +134,8 @@ mappings:
     target_path: "RepresentedVariable/Representation/@scale"
     match: exactMatch
     requirement: optional
-  - ir_path: structure.variables.question_text
-    target_path: "QuestionScheme/QuestionItem"
+  - ir_path: questions.literal
+    target_path: "QuestionItem/QuestionText/LiteralText"
     match: exactMatch
     requirement: optional
   - ir_path: structure.relations
@@ -226,16 +226,24 @@ mappings:
     target_path: "SummaryStatistic/Weighted | CategoryStatistics/Weighted"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.pre_post_text
-    target_path: "QuestionItem/QuestionText (pre/post constructs)"
+  - ir_path: questions.context
+    target_path: "QuestionItem/QuestionText (pre/post) & InterviewerInstructionScheme/Instruction"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.interviewer_instructions
-    target_path: "InterviewerInstructionScheme/Instruction"
+  - ir_path: questions.intent
+    target_path: "QuestionItem/Intent"
     match: exactMatch
     requirement: optional
-  - ir_path: questions.instruments
-    target_path: "InstrumentScheme/Instrument / ControlConstructScheme"
+  - ir_path: questions.response_domains
+    target_path: "QuestionItem/ResponseDomain (Code/Numeric/Text/DateTime)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.grids
+    target_path: "QuestionScheme/QuestionGrid"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.flow
+    target_path: "InstrumentScheme/Instrument & ControlConstructScheme (Sequence/IfThenElse/Loop)"
     match: exactMatch
     requirement: optional
   - ir_path: practices.variable_cascade

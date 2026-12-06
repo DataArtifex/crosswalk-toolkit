@@ -145,7 +145,7 @@ mappings:
     target_path: "cdi:uses / schema:additionalType"
     match: closeMatch
     requirement: optional
-  - ir_path: structure.variables.question_text
+  - ir_path: questions.literal
     target_path: null
     match: unmapped
     requirement: optional
@@ -277,21 +277,31 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "Weighted statistics are outside CDIF 2.0 core."
-  - ir_path: questions.pre_post_text
+  - ir_path: questions.context
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "Survey question pre/post text is outside CDIF 2.0 core."
-  - ir_path: questions.interviewer_instructions
+    loss_note: "Question context (pre/post text & interviewer instructions) is outside CDIF 2.0 core."
+  - ir_path: questions.intent
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "Interviewer instructions are outside CDIF 2.0 core."
-  - ir_path: questions.instruments
+    loss_note: "Question intent is outside CDIF 2.0 core."
+  - ir_path: questions.response_domains
     target_path: null
     match: unmapped
     requirement: optional
-    loss_note: "Questionnaire instruments are outside CDIF 2.0 core."
+    loss_note: "Question response domains are outside CDIF 2.0 core."
+  - ir_path: questions.grids
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Question grids are outside CDIF 2.0 core."
+  - ir_path: questions.flow
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questionnaire control flow and instruments are outside CDIF 2.0 core."
   - ir_path: practices.variable_cascade
     target_path: "cdi:InstanceVariable / cdi:RepresentedVariable (data_description)"
     match: closeMatch
