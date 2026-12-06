@@ -1,0 +1,142 @@
+facets:
+  - path: identification.id
+    label: Local Identifier
+    domain: identification
+  - path: identification.doi
+    label: Persistent DOI
+    domain: identification
+  - path: identification.urn
+    label: DDI / Persistent URN
+    domain: identification
+  - path: identification.version
+    label: Dataset Version
+    domain: identification
+  - path: identification.landing_page
+    label: Landing Page URL
+    domain: identification
+  - path: descriptive.title
+    label: Title
+    domain: descriptive
+  - path: descriptive.abstract
+    label: Abstract / Description
+    domain: descriptive
+  - path: descriptive.keywords
+    label: Keywords / Tags
+    domain: descriptive
+  - path: descriptive.themes
+    label: Themes / Topics / Concepts
+    domain: descriptive
+  - path: descriptive.languages
+    label: Metadata / Resource Languages
+    domain: descriptive
+  - path: agents.creators
+    label: Creators / Authors
+    domain: agents
+  - path: agents.publishers
+    label: Publishers / Distributors
+    domain: agents
+  - path: agents.funders
+    label: Funding Agencies / Grants
+    domain: agents
+  - path: agents.contact_points
+    label: Contact Points
+    domain: agents
+  - path: agents.identifiers
+    label: Agent Persistent IDs (ORCID / ROR)
+    domain: agents
+  - path: coverage.temporal
+    label: Temporal Coverage
+    domain: coverage
+  - path: coverage.spatial
+    label: Spatial / Geographic Coverage
+    domain: coverage
+  - path: coverage.bboxes
+    label: Geographic Bounding Boxes
+    domain: coverage
+  - path: coverage.universe
+    label: Target Universe / Population
+    domain: coverage
+  - path: access_and_rights.license
+    label: License URI / Name
+    domain: access_and_rights
+  - path: access_and_rights.access_rights
+    label: Access Rights / Restrictions
+    domain: access_and_rights
+  - path: access_and_rights.citation
+    label: Recommended Citation
+    domain: access_and_rights
+  - path: access_and_rights.applicable_legislation
+    label: Applicable Legislation (ELI / HVD)
+    domain: access_and_rights
+  - path: access_and_rights.hvd_categories
+    label: EU HVD Categories
+    domain: access_and_rights
+  - path: distributions.files
+    label: Data Files / Distributions
+    domain: distributions
+  - path: distributions.checksums
+    label: File Checksums (SHA256/MD5)
+    domain: distributions
+  - path: distributions.external_resources
+    label: External Documentation / Questionnaires
+    domain: distributions
+  - path: structure.tables
+    label: Logical Tables / RecordSets
+    domain: structure
+  - path: structure.variables
+    label: Variables / Columns / Fields
+    domain: structure
+  - path: structure.variables.concept_ref
+    label: Variable Concept URI / Ontology Link
+    domain: structure
+  - path: structure.variables.unit
+    label: Measurement Unit
+    domain: structure
+  - path: structure.variables.measurement_level
+    label: Measurement Level / Scale
+    domain: structure
+  - path: structure.variables.question_text
+    label: Survey Question Text
+    domain: structure
+  - path: structure.relations
+    label: Foreign Keys / Table Relations
+    domain: structure
+  - path: codelists.categories
+    label: Code Lists / Categories
+    domain: codelists
+  - path: codelists.missing_flags
+    label: Missing-Value Category Flags
+    domain: codelists
+  - path: codelists.frequencies
+    label: Category Frequencies
+    domain: codelists
+  - path: statistics.summary
+    label: Variable Summary Statistics
+    domain: statistics
+  - path: validation_constraints.pattern
+    label: Regex / Format Constraints
+    domain: validation_constraints
+  - path: validation_constraints.bounds
+    label: Numeric / Length Bounds
+    domain: validation_constraints
+  - path: methodology.sampling
+    label: Sampling Procedure
+    domain: methodology
+  - path: methodology.collection_mode
+    label: Data Collection Mode
+    domain: methodology
+  - path: methodology.weighting
+    label: Weighting Procedure
+    domain: methodology
+  - path: provenance.date_created
+    label: Creation Date
+    domain: provenance
+  - path: provenance.date_modified
+    label: Modification Date
+    domain: provenance
+  - path: provenance.lineage
+    label: Machine-Actionable Lineage (PROV-O)
+    domain: provenance
+  - path: multilingual.i18n
+    label: Multilingual Text Maps
+    domain: descriptive

@@ -1,0 +1,196 @@
+spec: ddi-l
+label: DDI-Lifecycle
+versions: ["3.3", "4.0"]
+default_version: "3.3"
+profiles: {}
+mappings:
+  - ir_path: identification.id
+    target_path: "StudyUnit/ID"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "StudyUnit/Citation/InternationalIdentifier"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.urn
+    target_path: "StudyUnit/URN"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.version
+    target_path: "StudyUnit/Version"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.landing_page
+    target_path: "Citation/ExternalURLReference"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.title
+    target_path: "StudyUnit/Citation/Title"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "StudyUnit/Abstract"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "StudyUnit/Coverage/TopicalCoverage/Keyword"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: "StudyUnit/Coverage/TopicalCoverage/Subject"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.languages
+    target_path: "@xml:lang"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.creators
+    target_path: "Citation/Creator"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.publishers
+    target_path: "Citation/Publisher"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.funders
+    target_path: "FundingInformation/AgencyOrganizationReference"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "Organization/IndividualContact"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.identifiers
+    target_path: "Organization/OrganizationIdentification | Individual/IndividualIdentification"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.temporal
+    target_path: "StudyUnit/Coverage/TemporalCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "StudyUnit/Coverage/SpatialCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: "SpatialCoverage/BoundingBox"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.universe
+    target_path: "UniverseScheme/Universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.license
+    target_path: "Citation/Copyright"
+    match: closeMatch
+    requirement: optional
+  - ir_path: access_and_rights.access_rights
+    target_path: "Access/AccessConditions"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.citation
+    target_path: "Citation/SuggestedCitation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD ELI URI slot in DDI-Lifecycle."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD category slot in DDI-Lifecycle."
+  - ir_path: distributions.files
+    target_path: "PhysicalInstance/DataFileIdentification"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: distributions.checksums
+    target_path: "DataFileIdentification/FileChecksum"
+    match: exactMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: "OtherMaterial"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: "LogicalRecord"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables
+    target_path: "VariableScheme/Variable"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.concept_ref
+    target_path: "Variable/ConceptReference"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.unit
+    target_path: "Variable/UnitOfMeasurement"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.measurement_level
+    target_path: "RepresentedVariable/Representation/@scale"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.question_text
+    target_path: "QuestionScheme/QuestionItem"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.relations
+    target_path: "LogicalRecord/SupportForPrimaryKey"
+    match: closeMatch
+    requirement: optional
+  - ir_path: codelists.categories
+    target_path: "CodeListScheme/CodeList/Code"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.missing_flags
+    target_path: "Code/@isMissing"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.frequencies
+    target_path: "PhysicalInstance/Statistics/VariableStatistics/CategoryStatistics"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.summary
+    target_path: "PhysicalInstance/Statistics/VariableStatistics/SummaryStatistic"
+    match: exactMatch
+    requirement: optional
+  - ir_path: validation_constraints.pattern
+    target_path: "TextDomain/@regExp"
+    match: exactMatch
+    requirement: optional
+  - ir_path: validation_constraints.bounds
+    target_path: "NumericDomain/NumberRange"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.sampling
+    target_path: "DataCollection/SamplingProcedure"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.collection_mode
+    target_path: "DataCollection/CollectionEvent/ModeOfCollection"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.weighting
+    target_path: "DataCollection/Weighting"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_created
+    target_path: "Citation/PublicationDate"
+    match: closeMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "VersionDate"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.lineage
+    target_path: "ProcessingEvent"
+    match: closeMatch
+    requirement: optional
+  - ir_path: multilingual.i18n
+    target_path: "InternationalString/String"
+    match: exactMatch
+    requirement: optional

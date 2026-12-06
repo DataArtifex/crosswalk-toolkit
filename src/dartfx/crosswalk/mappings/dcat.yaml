@@ -1,0 +1,252 @@
+spec: dcat
+label: W3C DCAT-3
+versions: ["3.0"]
+default_version: "3.0"
+profiles:
+  w3c: "W3C DCAT 3"
+  us: "DCAT-US 3.0"
+  ap: "DCAT-AP 3.0.1"
+  ap-hvd: "DCAT-AP HVD"
+mappings:
+  - ir_path: identification.id
+    target_path: "dcat:Dataset/@id | dcterms:identifier"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "dcterms:identifier | adms:identifier"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.urn
+    target_path: "dcterms:identifier"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.version
+    target_path: "dcat:version"
+    match: exactMatch
+    requirement: optional
+  - ir_path: identification.landing_page
+    target_path: "dcat:landingPage"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.title
+    target_path: "dcterms:title"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "dcterms:description"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.keywords
+    target_path: "dcat:keyword"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.themes
+    target_path: "dcat:theme"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.languages
+    target_path: "dcterms:language"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.creators
+    target_path: "dcterms:creator"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.publishers
+    target_path: "dcterms:publisher"
+    match: exactMatch
+    requirement: recommended
+    profiles:
+      ap:
+        requirement: required
+      ap-hvd:
+        requirement: required
+  - ir_path: agents.funders
+    target_path: "prov:qualifiedAttribution"
+    match: closeMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "dcat:contactPoint"
+    match: exactMatch
+    requirement: recommended
+    profiles:
+      us:
+        requirement: required
+      ap-hvd:
+        requirement: required
+  - ir_path: agents.identifiers
+    target_path: "foaf:Agent/@id (ORCID/ROR URI)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.temporal
+    target_path: "dcterms:temporal (dcterms:PeriodOfTime)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "dcterms:spatial"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: "dcat:bbox"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model statistical universe/population."
+  - ir_path: access_and_rights.license
+    target_path: "dcterms:license"
+    match: exactMatch
+    requirement: recommended
+    profiles:
+      ap-hvd:
+        requirement: required
+  - ir_path: access_and_rights.access_rights
+    target_path: "dcterms:accessRights"
+    match: exactMatch
+    requirement: recommended
+    profiles:
+      us:
+        requirement: required
+  - ir_path: access_and_rights.citation
+    target_path: "dcterms:bibliographicCitation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: "dcatap:applicableLegislation"
+    match: exactMatch
+    requirement: optional
+    profiles:
+      w3c:
+        match: unmapped
+        loss_note: "applicableLegislation is a DCAT-AP / HVD extension, not W3C core."
+      us:
+        match: unmapped
+        loss_note: "applicableLegislation is a DCAT-AP / HVD extension, not DCAT-US."
+      ap-hvd:
+        requirement: required
+  - ir_path: access_and_rights.hvd_categories
+    target_path: "dcatap:hvdCategory"
+    match: exactMatch
+    requirement: optional
+    profiles:
+      w3c:
+        match: unmapped
+        loss_note: "hvdCategory is specific to DCAT-AP HVD."
+      us:
+        match: unmapped
+        loss_note: "hvdCategory is specific to DCAT-AP HVD."
+      ap:
+        match: unmapped
+        loss_note: "hvdCategory is specific to DCAT-AP HVD."
+      ap-hvd:
+        requirement: required
+  - ir_path: distributions.files
+    target_path: "dcat:Distribution"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: distributions.checksums
+    target_path: "spdx:checksum"
+    match: closeMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: "foaf:page / dcterms:relation"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT is a catalog/dataset-level vocabulary; tabular recordsets are not modeled."
+  - ir_path: structure.variables
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable-level schemas (pair with CDIF or DDI-CDI via dcterms:conformsTo)."
+  - ir_path: structure.variables.concept_ref
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No variable-level concept links in DCAT."
+  - ir_path: structure.variables.unit
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No variable-level units in DCAT."
+  - ir_path: structure.variables.measurement_level
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No variable-level measurement levels in DCAT."
+  - ir_path: structure.variables.question_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No survey questions in DCAT."
+  - ir_path: structure.relations
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No foreign-key table relations in DCAT."
+  - ir_path: codelists.categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No variable code lists in DCAT."
+  - ir_path: codelists.missing_flags
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No missing-value semantics in DCAT."
+  - ir_path: codelists.frequencies
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No category frequencies in DCAT."
+  - ir_path: statistics.summary
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No variable summary statistics in DCAT."
+  - ir_path: validation_constraints.pattern
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No regex constraints in DCAT."
+  - ir_path: validation_constraints.bounds
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No numeric/length bounds in DCAT."
+  - ir_path: methodology.sampling
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No survey sampling methodology in DCAT."
+  - ir_path: methodology.collection_mode
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No data collection mode in DCAT."
+  - ir_path: methodology.weighting
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No weighting methodology in DCAT."
+  - ir_path: provenance.date_created
+    target_path: "dcterms:issued"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "dcterms:modified"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: provenance.lineage
+    target_path: "prov:wasDerivedFrom"
+    match: closeMatch
+    requirement: optional
+  - ir_path: multilingual.i18n
+    target_path: "RDF @lang literals"
+    match: exactMatch
+    requirement: optional

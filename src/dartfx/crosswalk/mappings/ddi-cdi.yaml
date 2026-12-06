@@ -1,0 +1,202 @@
+spec: ddi-cdi
+label: DDI-CDI
+versions: ["1.0"]
+default_version: "1.0"
+profiles: {}
+mappings:
+  - ir_path: identification.id
+    target_path: "cdi:Study | dcat:Dataset/@id"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "cdi:Identifier"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.urn
+    target_path: "cdi:Identifier"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.version
+    target_path: "cdi:VersionInformation"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.landing_page
+    target_path: "schema:url"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.title
+    target_path: "cdi:Study/name | dcterms:title"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "dcterms:description"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "dcat:keyword"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: "dcat:theme"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.languages
+    target_path: "dcterms:language"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.creators
+    target_path: "cdi:Agent / cdi:Individual"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.publishers
+    target_path: "cdi:Organization"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.funders
+    target_path: "cdi:FundingInformation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "cdi:ContactInformation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.identifiers
+    target_path: "cdi:Agent/identifier"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.temporal
+    target_path: "cdi:TemporalCoverage"
+    match: closeMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "cdi:SpatialCoverage"
+    match: closeMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-CDI core delegates bounding boxes to DCAT/GeoSPARQL."
+  - ir_path: coverage.universe
+    target_path: "cdi:Population / cdi:Universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.license
+    target_path: "dcterms:license"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.access_rights
+    target_path: "dcterms:accessRights"
+    match: closeMatch
+    requirement: optional
+  - ir_path: access_and_rights.citation
+    target_path: "dcterms:bibliographicCitation"
+    match: closeMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native ELI legislation property in DDI-CDI."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD category property in DDI-CDI."
+  - ir_path: distributions.files
+    target_path: "cdi:PhysicalDataSet"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: distributions.checksums
+    target_path: "cdi:PhysicalDataSet/checksum"
+    match: closeMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: "cdi:Reference"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: "cdi:WideDataStructure / cdi:DataSet"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables
+    target_path: "cdi:InstanceVariable"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.concept_ref
+    target_path: "cdi:ConceptualVariable/takesConceptsFrom"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.unit
+    target_path: "cdi:UnitType / cdi:UnitOfMeasurement"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.measurement_level
+    target_path: "cdi:SubstantiveValueDomain"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.variables.question_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-CDI focuses on data structure/variables rather than survey questionnaires."
+  - ir_path: structure.relations
+    target_path: "cdi:ForeignKey / cdi:PrimaryKey"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.categories
+    target_path: "cdi:EnumerationDomain / cdi:CodeList"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.missing_flags
+    target_path: "cdi:SentinelValueDomain"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.frequencies
+    target_path: "cdi:CategoryStatistic"
+    match: closeMatch
+    requirement: optional
+  - ir_path: statistics.summary
+    target_path: "cdi:SummaryStatistics"
+    match: closeMatch
+    requirement: optional
+  - ir_path: validation_constraints.pattern
+    target_path: "cdi:ValueDomain/recommendedDataType"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-CDI does not directly encode JSON Schema regex patterns."
+  - ir_path: validation_constraints.bounds
+    target_path: "cdi:ValueAndConceptDescription"
+    match: closeMatch
+    requirement: optional
+  - ir_path: methodology.sampling
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey sampling procedure is outside DDI-CDI core scope."
+  - ir_path: methodology.collection_mode
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Collection mode is outside DDI-CDI core scope."
+  - ir_path: methodology.weighting
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighting prose is outside DDI-CDI core scope."
+  - ir_path: provenance.date_created
+    target_path: "dcterms:created"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "dcterms:modified"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.lineage
+    target_path: "cdi:Activity / prov:Activity"
+    match: exactMatch
+    requirement: optional
+  - ir_path: multilingual.i18n
+    target_path: "cdi:InternationalString"
+    match: exactMatch
+    requirement: optional

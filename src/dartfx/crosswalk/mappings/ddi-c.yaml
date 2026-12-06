@@ -1,0 +1,206 @@
+spec: ddi-c
+label: DDI-Codebook
+versions: ["1.2.2", "2.5", "2.6"]
+default_version: "2.5"
+profiles: {}
+mappings:
+  - ir_path: identification.id
+    target_path: "codeBook/@ID | stdyDscr/citation/titlStmt/IDNo"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "stdyDscr/citation/titlStmt/IDNo[@agency='doi']"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.urn
+    target_path: "codeBook/@ID | IDNo[@agency='urn']"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.version
+    target_path: "stdyDscr/citation/verStmt/version"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.landing_page
+    target_path: "docDscr/citation/holdings/@URI"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.title
+    target_path: "stdyDscr/citation/titlStmt/titl"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "stdyDscr/stdyInfo/abstract"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "stdyDscr/stdyInfo/subject/keyword"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: "stdyDscr/stdyInfo/subject/topcClas"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.languages
+    target_path: "codeBook/@xml:lang"
+    match: closeMatch
+    requirement: recommended
+    version_overrides:
+      "1.2.2":
+        target_path: "codeBook/@xml-lang"
+  - ir_path: agents.creators
+    target_path: "stdyDscr/citation/rspStmt/AuthEnty"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.publishers
+    target_path: "stdyDscr/citation/distStmt/distrbtr"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.funders
+    target_path: "stdyDscr/citation/prodStmt/fundAg"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "stdyDscr/citation/distStmt/contact"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.identifiers
+    target_path: "AuthEnty/@ORCID | @affiliation"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C 2.5 lacks standardized ROR/ORCID attributes outside 2.6 extensions."
+  - ir_path: coverage.temporal
+    target_path: "stdyDscr/stdyInfo/sumDscr/timePrd"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "stdyDscr/stdyInfo/sumDscr/nation | geogCover"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: "stdyDscr/stdyInfo/sumDscr/geoBndBox"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.universe
+    target_path: "stdyDscr/stdyInfo/sumDscr/universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.license
+    target_path: "stdyDscr/dataAccs/useStmt/conditions | copyright"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C stores license/rights primarily as prose rather than typed license URIs."
+  - ir_path: access_and_rights.access_rights
+    target_path: "stdyDscr/dataAccs/useStmt/restrctn"
+    match: closeMatch
+    requirement: optional
+  - ir_path: access_and_rights.citation
+    target_path: "stdyDscr/citation/biblCit"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native ELI/HVD legislation slot in DDI-Codebook."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD category slot in DDI-Codebook."
+  - ir_path: distributions.files
+    target_path: "fileDscr/fileTxt"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: distributions.checksums
+    target_path: "fileDscr/fileTxt/verStmt | notes"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C has no dedicated structured spdx:checksum slot."
+  - ir_path: distributions.external_resources
+    target_path: "otherMat"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: "fileDscr"
+    match: closeMatch
+    requirement: recommended
+  - ir_path: structure.variables
+    target_path: "dataDscr/var"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.concept_ref
+    target_path: "dataDscr/var/concept/@vocabURI"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.variables.unit
+    target_path: "dataDscr/var/unit"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.measurement_level
+    target_path: "dataDscr/var/@intrvl"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.variables.question_text
+    target_path: "dataDscr/var/qstn/qstnLit"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.relations
+    target_path: "fileDscr/fileStrc/recGrp/@keyvar"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C keyvar relationships are less expressive than Croissant/FAIRSchema foreign keys."
+  - ir_path: codelists.categories
+    target_path: "dataDscr/var/catgry"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.missing_flags
+    target_path: "dataDscr/var/catgry/@missing"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.frequencies
+    target_path: "dataDscr/var/catgry/catStat[@type='freq']"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.summary
+    target_path: "dataDscr/var/sumStat"
+    match: exactMatch
+    requirement: optional
+  - ir_path: validation_constraints.pattern
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-C lacks regex validation constraints."
+  - ir_path: validation_constraints.bounds
+    target_path: "dataDscr/var/valrng/range"
+    match: closeMatch
+    requirement: optional
+  - ir_path: methodology.sampling
+    target_path: "stdyDscr/method/dataColl/sampProc"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.collection_mode
+    target_path: "stdyDscr/method/dataColl/collMode"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.weighting
+    target_path: "stdyDscr/method/dataColl/weight"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_created
+    target_path: "stdyDscr/citation/prodStmt/prodDate"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "docDscr/citation/verStmt/version/@date"
+    match: closeMatch
+    requirement: optional
+  - ir_path: provenance.lineage
+    target_path: "stdyDscr/method/dataColl/cleanOps"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "Prose cleaning operations rather than machine-actionable PROV-O graph."
+  - ir_path: multilingual.i18n
+    target_path: "@xml:lang"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C 2.5 supports limited xml:lang repetition compared to DDI-L or JSON-LD."

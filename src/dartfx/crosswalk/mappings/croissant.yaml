@@ -1,0 +1,267 @@
+spec: croissant
+label: MLCommons Croissant
+versions: ["1.0", "1.1"]
+default_version: "1.0"
+profiles: {}
+mappings:
+  - ir_path: identification.id
+    target_path: "@id"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.doi
+    target_path: "schema:sameAs"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.urn
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant does not use DDI URNs."
+  - ir_path: identification.version
+    target_path: "schema:version"
+    match: exactMatch
+    requirement: optional
+  - ir_path: identification.landing_page
+    target_path: "schema:url"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.title
+    target_path: "schema:name"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "schema:description"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "schema:keywords"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant 1.0 lacks dataset-level theme taxonomy slots."
+    version_overrides:
+      "1.1":
+        target_path: "schema:about | equivalentProperty"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: descriptive.languages
+    target_path: "schema:inLanguage"
+    match: closeMatch
+    requirement: optional
+  - ir_path: agents.creators
+    target_path: "schema:creator"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.publishers
+    target_path: "schema:publisher"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.funders
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No funding agency slot in Croissant."
+  - ir_path: agents.contact_points
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No contact point slot in Croissant."
+  - ir_path: agents.identifiers
+    target_path: "schema:sameAs"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "Limited ORCID/ROR representation."
+  - ir_path: coverage.temporal
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant has no dedicated temporal coverage interval."
+    version_overrides:
+      "1.1":
+        target_path: "rai:dataCollectionTimeFrame"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: coverage.spatial
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant has no dedicated spatial coverage property."
+  - ir_path: coverage.bboxes
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Geographic bounding boxes are not modeled in Croissant."
+  - ir_path: coverage.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Statistical universe is not modeled in Croissant."
+  - ir_path: access_and_rights.license
+    target_path: "schema:license"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: access_and_rights.access_rights
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant 1.0 lacks structured access-rights/restrictions."
+    version_overrides:
+      "1.1":
+        target_path: "rai:dataUseCases / usagePolicy"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: access_and_rights.citation
+    target_path: "cr:citeAs"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No EU HVD ELI slot in Croissant."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No EU HVD category slot in Croissant."
+  - ir_path: distributions.files
+    target_path: "distribution (cr:FileObject)"
+    match: exactMatch
+    requirement: required
+  - ir_path: distributions.checksums
+    target_path: "cr:FileObject/md5 | sha256"
+    match: exactMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Supplementary questionnaires/reports are not modeled as external resources in Croissant."
+  - ir_path: structure.tables
+    target_path: "cr:recordSet (cr:RecordSet)"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables
+    target_path: "cr:field (cr:Field)"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.concept_ref
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant 1.0 lacks Field.equivalentProperty for external ontology URIs."
+    version_overrides:
+      "1.1":
+        target_path: "cr:Field/equivalentProperty"
+        match: exactMatch
+        loss_note: ""
+  - ir_path: structure.variables.unit
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native measurement unit property on cr:Field."
+  - ir_path: structure.variables.measurement_level
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No measurement level on cr:Field (mapped only to coarse DataType)."
+  - ir_path: structure.variables.question_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey question text is folded into cr:Field/description if at all."
+  - ir_path: structure.relations
+    target_path: "cr:Field/references + cr:RecordSet/key"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.categories
+    target_path: "inline cr:RecordSet (_codes)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Code lists are represented as auxiliary inline RecordSets."
+    version_overrides:
+      "1.1":
+        target_path: "inline cr:RecordSet (isEnumeration=true)"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: codelists.missing_flags
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant has no missing-value category flag."
+  - ir_path: codelists.frequencies
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Category frequencies are not stored in Croissant."
+  - ir_path: statistics.summary
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Variable summary statistics are not supported in Croissant."
+  - ir_path: validation_constraints.pattern
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Regex validation constraints are not supported in Croissant."
+  - ir_path: validation_constraints.bounds
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Numeric/length bounds are not supported in Croissant."
+  - ir_path: methodology.sampling
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Sampling methodology is not supported in Croissant 1.0."
+    version_overrides:
+      "1.1":
+        target_path: "rai:dataCollection"
+        match: narrowMatch
+        loss_note: "Mapped as general RAI dataCollection prose in 1.1."
+  - ir_path: methodology.collection_mode
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Collection mode is not supported in Croissant 1.0."
+    version_overrides:
+      "1.1":
+        target_path: "rai:dataCollectionType"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: methodology.weighting
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighting procedure is not supported in Croissant."
+  - ir_path: provenance.date_created
+    target_path: "schema:datePublished"
+    match: closeMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "schema:dateModified"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.lineage
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant 1.0 lacks structured PROV-O lineage."
+    version_overrides:
+      "1.1":
+        target_path: "prov:wasDerivedFrom / rai:dataPreprocessingProtocol"
+        match: closeMatch
+        loss_note: ""
+  - ir_path: multilingual.i18n
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant 1.0 expects single-language strings."
+    version_overrides:
+      "1.1":
+        target_path: "i18n dict[lang, str] on name/description"
+        match: exactMatch
+        loss_note: ""

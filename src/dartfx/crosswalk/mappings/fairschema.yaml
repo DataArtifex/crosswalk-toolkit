@@ -1,0 +1,196 @@
+spec: fairschema
+label: FAIR Data JSON Schema
+versions: ["1.0"]
+default_version: "1.0"
+profiles: {}
+mappings:
+  - ir_path: identification.id
+    target_path: "$id"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "fair:identifiers[scheme='doi']"
+    match: exactMatch
+    requirement: optional
+  - ir_path: identification.urn
+    target_path: "fair:identifiers[scheme='urn']"
+    match: exactMatch
+    requirement: optional
+  - ir_path: identification.version
+    target_path: "fair:version"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.landing_page
+    target_path: "links[rel='about']"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.title
+    target_path: "title | fair:label"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "description | fair:description"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "fair:keywords"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: "fair:concept | fair:conceptRef"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.languages
+    target_path: "fair:languages"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.creators
+    target_path: "fair:creators"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.publishers
+    target_path: "fair:publisher"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.funders
+    target_path: "fair:funders"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "fair:contactPoint"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.identifiers
+    target_path: "fair:creators[].orcid / ror"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.temporal
+    target_path: "fair:temporalCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "fair:spatialCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: "fair:spatialCoverage.bbox"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.universe
+    target_path: "fair:universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.license
+    target_path: "fair:license"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: access_and_rights.access_rights
+    target_path: "fair:accessRights"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.citation
+    target_path: "fair:citation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "HVD legislation URI is not a first-class FAIRSchema property."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "EU HVD category is not a first-class FAIRSchema property."
+  - ir_path: distributions.files
+    target_path: "links[rel='enclosure']"
+    match: exactMatch
+    requirement: optional
+  - ir_path: distributions.checksums
+    target_path: "links[].fair:checksum"
+    match: exactMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: "links[rel='describedby']"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: "DatasetSchema / properties"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables
+    target_path: "properties.<name>"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.concept_ref
+    target_path: "properties.<name>.fair:conceptRef"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.unit
+    target_path: "properties.<name>.fair:measurementUnit"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.measurement_level
+    target_path: "properties.<name>.fair:measurementLevel"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.question_text
+    target_path: "properties.<name>.fair:questionText"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.relations
+    target_path: "fair:datasetRelations"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.categories
+    target_path: "properties.<name>.oneOf / enum / fair:codeList"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.missing_flags
+    target_path: "fair:missingValues"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.frequencies
+    target_path: "fair:statistics.frequencies"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.summary
+    target_path: "properties.<name>.fair:statistics"
+    match: exactMatch
+    requirement: optional
+  - ir_path: validation_constraints.pattern
+    target_path: "properties.<name>.pattern"
+    match: exactMatch
+    requirement: optional
+  - ir_path: validation_constraints.bounds
+    target_path: "properties.<name>.minimum | maximum | minLength | maxLength"
+    match: exactMatch
+    requirement: optional
+  - ir_path: methodology.sampling
+    target_path: "fair:sampling"
+    match: closeMatch
+    requirement: optional
+  - ir_path: methodology.collection_mode
+    target_path: "fair:collectionMode"
+    match: closeMatch
+    requirement: optional
+  - ir_path: methodology.weighting
+    target_path: "fair:weighting"
+    match: closeMatch
+    requirement: optional
+  - ir_path: provenance.date_created
+    target_path: "fair:dateCreated"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "fair:dateModified"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.lineage
+    target_path: "fair:provenance"
+    match: closeMatch
+    requirement: optional
+  - ir_path: multilingual.i18n
+    target_path: "I18nString (dict[lang, str])"
+    match: exactMatch
+    requirement: optional

@@ -1,0 +1,80 @@
+"""Tests for declarative mapping registry, compatibility assessment, and matrix exports."""
+
+from __future__ import annotations
+
+from dartfx.crosswalk import CompatibilityAssessor, FairMetadataIR, MappingRegistry, SpecRef
+from dartfx.crosswalk.ir.models import (
+    DescriptiveFacet,
+    IdentificationFacet,
+    StructureFacet,
+    VariableField,
+)
+
+
+def test_croissant_1_0_vs_1_1_fidelity_delta() -> None:
+    assessor = CompatibilityAssessor(MappingRegistry(load_plugins=False))
+    ir = FairMetadataIR(
+        identification=IdentificationFacet(id="S1", landing_page="https://example.org/s1"),
+        descriptive=DescriptiveFacet(title={"en": "Study", "fr": "Étude"}),
+        structure=StructureFacet(
+            variables=[
+                VariableField(
+                    id="V1",
+                    name="age",
+                    concept_ref="https://vocab.example.org/age",
+                )
+            ]
+        ),
+    )
+
+    rep_10 = assessor.assess_instance(ir, "croissant@1.0")
+    rep_11 = assessor.assess_instance(ir, "croissant@1.1")
+
+    lost_10 = {d.ir_path for d in rep_10.lost}
+    lost_11 = {d.ir_path for d in rep_11.lost}
+
+    assert "structure.variables.concept_ref" in lost_10
+    assert "multilingual.i18n" in lost_10
+    assert "structure.variables.concept_ref" not in lost_11
+    assert "multilingual.i18n" not in lost_11
+    assert rep_11.fidelity_score > rep_10.fidelity_score
+
+
+def test_dcat_ap_hvd_missing_required_detection() -> None:
+    assessor = CompatibilityAssessor(MappingRegistry(load_plugins=False))
+    ir = FairMetadataIR(
+        identification=IdentificationFacet(id="S1"),
+        descriptive=DescriptiveFacet(title="Survey 2025", abstract="Test abstract"),
+    )
+    rep = assessor.assess_instance(ir, "dcat:ap-hvd")
+    missing_req = {d.ir_path for d in rep.missing_required}
+    assert "access_and_rights.applicable_legislation" in missing_req
+    assert "access_and_rights.hvd_categories" in missing_req
+    assert "access_and_rights.license" in missing_req
+
+
+def test_matrix_and_sssom_exports() -> None:
+    assessor = CompatibilityAssessor(MappingRegistry(load_plugins=False))
+    specs: list[SpecRef | str] = [
+        "ddi-c@2.5",
+        "dcat:us",
+        "dcat:ap-hvd",
+        "cdif",
+        "croissant@1.0",
+        "croissant@1.1",
+        "fairschema",
+    ]
+    matrix = assessor.build_matrix(specs)
+
+    md = matrix.to_markdown()
+    assert "ddi-c@2.5" in md
+    assert "croissant@1.1" in md
+
+    latex = matrix.to_latex()
+    assert "\\begin{tabular}" in latex
+    assert "\\end{tabular}" in latex
+
+    sssom = assessor.export_sssom_tsv(["croissant@1.1", "dcat:ap-hvd"])
+    assert "subject_id\tpredicate_id\tobject_id" in sssom
+    assert "skos:exactMatch" in sssom
+    assert "cr:Field/equivalentProperty" in sssom

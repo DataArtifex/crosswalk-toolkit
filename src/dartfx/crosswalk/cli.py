@@ -1,0 +1,143 @@
+"""Command-line interface for dartfx-crosswalk (entrypoint: dartfx-xwalk)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from dartfx.crosswalk.engine import CrosswalkEngine
+
+app = typer.Typer(
+    name="dartfx-xwalk",
+    help="Cross-specification metadata crosswalks, compatibility assessment, and matrix generator.",
+    no_args_is_help=True,
+)
+console = Console()
+
+
+def _serialize_output(output: Any, rdf_format: str = "turtle") -> str:
+    if isinstance(output, str):
+        return output
+    if isinstance(output, dict):
+        return json.dumps(output, indent=2, default=str)
+    if hasattr(output, "serialize"):
+        return str(output.serialize(format=rdf_format))
+    if hasattr(output, "model_dump_json"):
+        return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True))
+    if hasattr(output, "to_xml_string"):
+        return str(output.to_xml_string(pretty=True))
+    return str(output)
+
+
+@app.command("specs")
+def list_specs() -> None:
+    """List registered specifications, versions, profiles, readers, writers, and bridges."""
+    engine = CrosswalkEngine()
+    table = Table(title="Registered Specifications")
+    table.add_column("Spec", style="cyan", no_wrap=True)
+    table.add_column("Label")
+    table.add_column("Versions")
+    table.add_column("Profiles")
+    table.add_column("Reader")
+    table.add_column("Writer")
+
+    readers = set(engine.list_readers())
+    writers = set(engine.list_writers())
+    for doc in engine.registry.list_specs():
+        table.add_row(
+            doc.spec,
+            doc.label,
+            ", ".join(doc.versions) or "—",
+            ", ".join(doc.profiles.keys()) or "—",
+            "yes" if doc.spec in readers else "—",
+            "yes" if doc.spec in writers else "—",
+        )
+    console.print(table)
+    if bridges := engine.list_bridges():
+        console.print("\n[bold]Direct fast-path bridges:[/bold] " + ", ".join(f"{s} -> {t}" for s, t in bridges))
+
+
+@app.command("convert")
+def convert_cmd(
+    input_path: Annotated[Path, typer.Argument(help="Input metadata file path")],
+    from_spec: Annotated[str, typer.Option("--from", help="Source spec (e.g. ddi-c, fairschema, croissant@1.1)")],
+    to_spec: Annotated[str, typer.Option("--to", help="Target spec (e.g. dcat:ap-hvd, cdif, croissant@1.1)")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output file path")] = None,
+    report: Annotated[Path | None, typer.Option("--report", "-r", help="Optional JSON report output path")] = None,
+    strategy: Annotated[
+        Literal["auto", "ir", "direct"], typer.Option("--strategy", help="Conversion strategy")
+    ] = "auto",
+    rdf_format: Annotated[
+        str, typer.Option("--rdf-format", help="RDF serialization (turtle, json-ld, xml)")
+    ] = "turtle",
+) -> None:
+    """Convert a metadata artifact from one specification to another."""
+    engine = CrosswalkEngine()
+    result = engine.convert(input_path, source_spec=from_spec, target_spec=to_spec, strategy=strategy)
+    rendered = _serialize_output(result.output, rdf_format=rdf_format)
+
+    if output:
+        output.write_text(rendered, encoding="utf-8")
+        console.print(f"[green]Wrote {to_spec} output to {output}[/green]")
+    else:
+        typer.echo(rendered)
+
+    if report:
+        report.write_text(result.report.to_json(), encoding="utf-8")
+        console.print(f"[blue]Wrote compatibility report to {report}[/blue]")
+
+
+@app.command("assess")
+def assess_cmd(
+    input_path: Annotated[Path | None, typer.Argument(help="Optional input file (omit for static spec check)")] = None,
+    from_spec: Annotated[str, typer.Option("--from", help="Source spec[@version][:profile]")] = "ddi-c@2.5",
+    to_spec: Annotated[str, typer.Option("--to", help="Target spec[@version][:profile]")] = "dcat:ap-hvd",
+    fmt: Annotated[Literal["markdown", "json"], typer.Option("--format", "-f", help="Report format")] = "markdown",
+) -> None:
+    """Assess compatibility, loss, and target-profile gaps."""
+    engine = CrosswalkEngine()
+    if input_path is not None:
+        rep = engine.assess_instance(input_path, source_spec=from_spec, target_spec=to_spec)
+    else:
+        rep = engine.assess_compatibility(source_spec=from_spec, target_spec=to_spec)
+
+    if fmt == "json":
+        typer.echo(rep.to_json())
+    else:
+        typer.echo(rep.to_markdown())
+
+
+@app.command("matrix")
+def matrix_cmd(
+    specs: Annotated[str | None, typer.Option("--specs", help="Comma-separated spec refs")] = None,
+    fmt: Annotated[
+        Literal["markdown", "latex", "json", "sssom"],
+        typer.Option("--format", "-f", help="Matrix export format"),
+    ] = "markdown",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Optional output file path")] = None,
+) -> None:
+    """Generate a pairwise cross-specification compatibility matrix or SSSOM mapping TSV."""
+    engine = CrosswalkEngine()
+    spec_list: list[str] | None = [s.strip() for s in specs.split(",") if s.strip()] if specs else None
+
+    if fmt == "sssom":
+        rendered = engine.assessor.export_sssom_tsv(spec_list)  # type: ignore[arg-type]
+    else:
+        mat = engine.generate_matrix(spec_list)  # type: ignore[arg-type]
+        if fmt == "latex":
+            rendered = mat.to_latex()
+        elif fmt == "json":
+            rendered = mat.to_json()
+        else:
+            rendered = mat.to_markdown()
+
+    if output:
+        output.write_text(rendered, encoding="utf-8")
+        console.print(f"[green]Wrote {fmt} matrix to {output}[/green]")
+    else:
+        typer.echo(rendered)

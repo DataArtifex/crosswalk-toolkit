@@ -1,0 +1,223 @@
+spec: cdif
+label: CDIF 2.0
+versions: ["2.0"]
+default_version: "2.0"
+profiles:
+  discovery: "CDIF 2.0 Discovery"
+  data_description: "CDIF 2.0 Data Description"
+  complete: "CDIF 2.0 Combined (Discovery + Data Description)"
+mappings:
+  - ir_path: identification.id
+    target_path: "@id | schema:identifier"
+    match: exactMatch
+    requirement: required
+  - ir_path: identification.doi
+    target_path: "schema:sameAs | schema:identifier"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: identification.urn
+    target_path: "schema:identifier"
+    match: closeMatch
+    requirement: optional
+  - ir_path: identification.version
+    target_path: "schema:version"
+    match: exactMatch
+    requirement: optional
+  - ir_path: identification.landing_page
+    target_path: "schema:url"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.title
+    target_path: "schema:name"
+    match: exactMatch
+    requirement: required
+  - ir_path: descriptive.abstract
+    target_path: "schema:description"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: descriptive.keywords
+    target_path: "schema:keywords"
+    match: exactMatch
+    requirement: optional
+  - ir_path: descriptive.themes
+    target_path: "schema:about"
+    match: closeMatch
+    requirement: optional
+  - ir_path: descriptive.languages
+    target_path: "schema:inLanguage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.creators
+    target_path: "schema:creator"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.publishers
+    target_path: "schema:publisher"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: agents.funders
+    target_path: "schema:funding"
+    match: exactMatch
+    requirement: optional
+  - ir_path: agents.contact_points
+    target_path: "schema:contactPoint"
+    match: closeMatch
+    requirement: optional
+  - ir_path: agents.identifiers
+    target_path: "schema:identifier (ORCID/ROR)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.temporal
+    target_path: "schema:temporalCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.spatial
+    target_path: "schema:spatialCoverage"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.bboxes
+    target_path: "schema:spatialCoverage/schema:geo/schema:box"
+    match: exactMatch
+    requirement: optional
+  - ir_path: coverage.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "CDIF 2.0 core does not directly model statistical universe."
+  - ir_path: access_and_rights.license
+    target_path: "schema:license"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: access_and_rights.access_rights
+    target_path: "schema:conditionsOfAccess"
+    match: closeMatch
+    requirement: optional
+  - ir_path: access_and_rights.citation
+    target_path: "schema:citation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: access_and_rights.applicable_legislation
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD ELI slot in CDIF 2.0."
+  - ir_path: access_and_rights.hvd_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "No native EU HVD category slot in CDIF 2.0."
+  - ir_path: distributions.files
+    target_path: "schema:distribution (schema:DataDownload)"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: distributions.checksums
+    target_path: "spdx:checksum"
+    match: exactMatch
+    requirement: optional
+  - ir_path: distributions.external_resources
+    target_path: "schema:relatedLink"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.tables
+    target_path: "schema:distribution / cdi:PhysicalDataSet"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.variables
+    target_path: "schema:variableMeasured"
+    match: exactMatch
+    requirement: recommended
+    profiles:
+      discovery:
+        requirement: optional
+      data_description:
+        requirement: required
+      complete:
+        requirement: recommended
+  - ir_path: structure.variables.concept_ref
+    target_path: "schema:variableMeasured/schema:propertyID"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.unit
+    target_path: "schema:variableMeasured/schema:unitText"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.measurement_level
+    target_path: "cdi:uses / schema:additionalType"
+    match: closeMatch
+    requirement: optional
+  - ir_path: structure.variables.question_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey question text is not part of CDIF 2.0 Discovery/DataDescription."
+  - ir_path: structure.relations
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Foreign keys require DDI-CDI profile rather than CDIF core."
+  - ir_path: codelists.categories
+    target_path: "cdi:hasDefinedTermSet"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        match: unmapped
+        loss_note: "Discovery profile omits code lists."
+  - ir_path: codelists.missing_flags
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Missing-value flags are dropped unless using full DDI-CDI SentinelValueDomain."
+  - ir_path: codelists.frequencies
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Category frequencies are not emitted in CDIF Data Description."
+  - ir_path: statistics.summary
+    target_path: "schema:minValue | schema:maxValue | cdi:mean"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        match: unmapped
+        loss_note: "Discovery profile omits summary statistics."
+  - ir_path: validation_constraints.pattern
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "JSON Schema regex patterns are not mapped in CDIF 2.0."
+  - ir_path: validation_constraints.bounds
+    target_path: "schema:minValue | schema:maxValue"
+    match: closeMatch
+    requirement: optional
+  - ir_path: methodology.sampling
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey sampling procedure is outside CDIF 2.0 core."
+  - ir_path: methodology.collection_mode
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Collection mode is outside CDIF 2.0 core."
+  - ir_path: methodology.weighting
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighting procedure is outside CDIF 2.0 core."
+  - ir_path: provenance.date_created
+    target_path: "schema:dateCreated"
+    match: exactMatch
+    requirement: optional
+  - ir_path: provenance.date_modified
+    target_path: "schema:dateModified"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: provenance.lineage
+    target_path: "prov:wasDerivedFrom | prov:Activity"
+    match: closeMatch
+    requirement: optional
+  - ir_path: multilingual.i18n
+    target_path: "JSON-LD @language"
+    match: exactMatch
+    requirement: optional
