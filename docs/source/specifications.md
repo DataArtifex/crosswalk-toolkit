@@ -1,0 +1,52 @@
+# Supported Specifications
+
+## Built-in Specifications
+
+### DDI-Codebook (`ddi-c`)
+- **Versions**: `1.2.2`, `2.5`, `2.6` (default `2.5`)
+- **Direction**: Read / Write (`DdiCodebookReader`, `DdiCodebookWriter`)
+- **Extra**: `dartfx-crosswalk[ddi]`
+- **Highlights**: Supports single- and multi-file studies, multilingual text, `<concept vocabURI="...">`, code lists with missing-value flags and category frequencies, summary statistics, bounding boxes, funding agencies, data collectors, cleaning operations, and external resources (`otherMat`).
+
+### DDI-Lifecycle (`ddi-l`) & DDI-CDI (`ddi-cdi`)
+- **Versions**: `ddi-l` (`3.3`, `4.0`), `ddi-cdi` (`1.0`)
+- **Direction**: Direct bridges from `ddi-c` (`DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`) and `fairschema` (`FairSchemaToDdiLifecycleBridge`, `FairSchemaToDdiCdiBridge`).
+- **Extra**: `dartfx-crosswalk[ddi]` (and `dartfx-crosswalk[fairschema,ddi]` for FAIRSchema bridges).
+
+### W3C DCAT-3 (`dcat`)
+- **Versions**: `3.0`
+- **Profiles**: `us` (DCAT-US 3.0), `w3c`, `ap` (DCAT-AP), `ap-hvd` (DCAT-AP High-Value Datasets)
+- **Direction**: Read / Write (`DcatReader`, `DcatWriter`)
+- **Extra**: `dartfx-crosswalk[dcat]`
+- **Highlights**: Reads and writes `rdflib.Graph` (Turtle / JSON-LD), including `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`, temporal/spatial coverage, and EU HVD properties (`applicableLegislation`, `hvdCategory`). Also exports `DdiCodebookDcatConverter` and `codebook_to_dcat_graph` publicly for catalog integrations.
+
+### CDIF 2.0 (`cdif`)
+- **Versions**: `2.0`
+- **Profiles**: `discovery`, `data_description`, `complete` (supports composite profiles such as `cdif@2.0:discovery,data_description`)
+- **Direction**: Read / Write (`CdifReader`, `CdifWriter`)
+- **Extra**: `dartfx-crosswalk[cdif]`
+- **Highlights**: Outputs framed JSON-LD or `rdflib.Graph` (`format="json-ld"` or `"turtle"`). Also exports `DdiCodebookCdifConverter` publicly.
+
+### MLCommons Croissant (`croissant`)
+- **Versions**: `1.0`, `1.1` (default `1.0`)
+- **Direction**: Read / Write (`CroissantReader`, `CroissantWriter`)
+- **Extra**: `dartfx-crosswalk[croissant]`
+- **Highlights**:
+  - **Croissant 1.0**: `FileObject` + `RecordSet` per file, water-filling variable budgeting (`max_variables`), and code-list `RecordSet`s (`include_codes`, `max_codes`).
+  - **Croissant 1.1**: Adds `conformsTo: http://mlcommons.org/croissant/1.1`, `isEnumeration` on code-list record sets, `equivalentProperty` semantic concept URIs, multilingual `@language` maps, `isArray`, `rai:dataCollection`, `rai:dataCollectionType`, `rai:dataCollectionTimeFrame`, `rai:dataUseCases`, and `rai:dataPreprocessingProtocol`.
+
+### FAIR Data JSON Schema (`fairschema`)
+- **Versions**: `1.0`
+- **Direction**: Read / Write (`FairSchemaReader`, `FairSchemaWriter`)
+- **Extra**: `dartfx-crosswalk[fairschema]`
+- **Writer options**:
+  - `as_dict=True`: Return a plain JSON-Schema dict instead of a `DatasetSchema` model.
+  - `file_id="F2"`: Filter output properties to a single file in multi-file datasets. When writing all files together, colliding variable names across files are automatically disambiguated (`{file_id}_{name}`).
+
+## External Plugins
+
+### Socrata SODA / View API (`socrata`)
+- **Provided by**: `dartfx-socrata` (`socrata-toolkit`) via Python entry points
+- **Versions**: `2.1`
+- **Direction**: Read (`SocrataCrosswalkReader`)
+- **Highlights**: Extracts Socrata view metadata, SKOS custom-field FAIR metadata, and column `cachedContents` statistics and top categories.
