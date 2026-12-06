@@ -351,6 +351,17 @@ class CompatibilityAssessor:
                 )
         return CompatibilityMatrix(specs=resolved_labels, cells=cells)
 
+    def build_coverage_report(
+        self,
+        specs: list[SpecRef | str],
+        *,
+        domains: list[str] | None = None,
+    ) -> object:
+        """Build an in-depth property-by-standard coverage report across ``specs``."""
+        from dartfx.crosswalk.report import build_coverage_report
+
+        return build_coverage_report(self, specs, domains=domains)
+
     def export_sssom_tsv(self, specs: list[SpecRef | str] | None = None) -> str:
         """Export declarative mappings in SSSOM-compatible TSV format."""
         buf = io.StringIO()

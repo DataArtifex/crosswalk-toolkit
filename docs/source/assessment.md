@@ -78,3 +78,46 @@ matrix.to_json()                      # Full structured JSON with diagnostics
 matrix.to_latex()                     # Publication-ready LaTeX tabular environment
 engine.assessor.export_sssom_tsv()    # SSSOM-compliant TSV mapping table
 ```
+
+## In-Depth Property-by-Standard Crosswalk Reports
+
+For fine-grained exploration of every canonical IR property across standards, use `engine.generate_report()` (or the `dartfx-xwalk report` CLI command). Each row represents a canonical `FairMetadataIR` property grouped by domain, and each column represents a resolved specification/version/profile with its SKOS match level, requirement flag (`required` / `recommended` / `optional`), native element path, and loss notes:
+
+```python
+report = engine.generate_report(
+    ["ddi-c@2.6", "ddi-l@4.0", "dcat:ap-hvd", "cdif:complete", "croissant@1.1", "fairschema"]
+)
+
+report.to_html()                      # Self-contained interactive HTML explorer (offline-ready)
+report.to_markdown()                  # Full Markdown report with summary, domain breakdown & property matrix
+report.to_csv()                       # Wide-format CSV (match, requirement, target_path per standard)
+report.to_json()                      # Structured JSON payload (CrosswalkCoverageReport)
+```
+
+The interactive HTML explorer (`to_html()` / `dartfx-xwalk report -f html -o crosswalk.html`) has zero external dependencies and includes:
+- **Property × Standard Matrix**: Sticky headers, collapsible domains, live search across IR paths and native elements, match/requirement/differences-only filters, column toggles, native path toggle, and a slide-over property inspector drawer.
+- **Domain Coverage Heatmap**: Per-domain weighted scores and mapped counts across standards (click any cell to filter the property matrix to that domain).
+- **Pairwise Compatibility Matrix**: Directed `Source -> Target` heatmap where clicking any cell opens a live diff drawer showing preserved, degraded, lost, and missing-required fields.
+- **Standards Overview**: Stacked match-breakdown bars, coverage metrics, profile constraints, dark/light theme toggle, and one-click filtered CSV/JSON export.
+
+## In-Depth Property-by-Standard Crosswalk Reports
+
+While the pairwise matrix summarizes aggregate directed fidelity, `engine.generate_report()` (and `dartfx-xwalk report`) produces a full **Property × Standard** `CrosswalkCoverageReport` with every canonical IR property as a row and every compared specification as a column — including match quality (`exactMatch`, `closeMatch`, `broadMatch`, `narrowMatch`, `unmapped`), requirement level (`required`, `recommended`, `optional`), native element paths, loss notes, per-domain summaries, and the embedded pairwise compatibility matrix:
+
+```python
+report = engine.generate_report(
+    ["ddi-c@2.6", "ddi-l@4.0", "dcat:ap-hvd", "cdif:complete", "croissant@1.1", "fairschema"],
+    domains=None,  # Optional domain filter, e.g. ["structure", "codelists"]
+)
+
+report.to_html(title="FAIR Metadata Crosswalk Explorer")  # Standalone interactive HTML explorer
+report.to_markdown(include_paths=True)                    # Full Markdown report with native paths
+report.to_csv()                                           # Wide CSV (match, requirement, target_path)
+report.to_json()                                          # Full structured Pydantic JSON
+```
+
+The standalone **interactive HTML explorer** (`--format html`, zero external CDN dependencies) includes:
+- **Property × Standard Matrix**: Sticky headers and property column, collapsible domain groups, live search across IR paths/labels/native elements, match & requirement filters, a **Differences Only** filter, native-path toggle, column toggles, and a slide-over detail drawer for every property.
+- **Domain Coverage Heatmap**: Domain × Standard coverage percentages and mapped counts; click any domain cell to jump straight to its properties.
+- **Pairwise Compatibility Matrix**: Interactive `Source → Target` fidelity heatmap; click any cell to inspect exact **Preserved**, **Degraded**, **Lost**, and **Missing Required** fields for that conversion pair.
+- **Standards Overview**: Per-standard stacked breakdown bars (`Exact / Close / Broad / Narrow / Unmapped`), weighted scores, and profile constraint counts, plus built-in client-side CSV/JSON export and light/dark theme toggle.

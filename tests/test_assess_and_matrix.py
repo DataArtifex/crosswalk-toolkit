@@ -124,3 +124,81 @@ def test_same_spec_version_preservation_scoring() -> None:
     lost_paths = {d.ir_path for d in cr_11_to_10.lost}
     assert "structure.variables.concept_ref" in lost_paths
     assert "multilingual.i18n" in lost_paths
+
+
+def test_coverage_report_formats_and_domain_filter() -> None:
+    import json
+
+    from dartfx.crosswalk import CrosswalkEngine
+
+    engine = CrosswalkEngine(load_plugins=False)
+    rep = engine.generate_report(["ddi-c@2.6", "dcat:ap-hvd", "croissant@1.1", "fairschema"])
+
+    assert rep.specs == ["ddi-c@2.6", "dcat@3.0:ap-hvd", "croissant@1.1", "fairschema@1.0"]
+    assert len(rep.rows) >= 47
+    assert len(rep.spec_summaries) == 4
+    assert len(rep.domain_summaries) == len(rep.domains)
+
+    # Check specific property row flags
+    var_concept = next(r for r in rep.rows if r.ir_path == "structure.variables.concept_ref")
+    assert var_concept.cells["croissant@1.1"].match == "exactMatch"
+    assert var_concept.cells["dcat@3.0:ap-hvd"].match == "unmapped"
+    hvd_leg = next(r for r in rep.rows if r.ir_path == "access_and_rights.applicable_legislation")
+    assert hvd_leg.cells["dcat@3.0:ap-hvd"].requirement == "required"
+
+    # JSON round-trip
+    parsed = json.loads(rep.to_json())
+    assert parsed["specs"] == rep.specs
+    assert len(parsed["rows"]) == len(rep.rows)
+
+    # CSV wide format
+    csv_out = rep.to_csv()
+    assert "domain,ir_path,label,supported_specs,coverage_pct" in csv_out
+    assert "croissant@1.1 [match]" in csv_out
+    assert "structure.variables.concept_ref" in csv_out
+
+    # Markdown with and without paths
+    md_full = rep.to_markdown(include_paths=True)
+    assert "## 1. Standards Coverage Summary" in md_full
+    assert "## 3. Property-by-Standard Crosswalk Matrix" in md_full
+    assert "cr:Field/equivalentProperty" in md_full
+    assert "**[REQ]**" in md_full
+    md_compact = rep.to_markdown(include_paths=False)
+    assert "cr:Field/equivalentProperty" not in md_compact
+
+    # Interactive HTML explorer
+    html_out = rep.to_html(title="Custom Crosswalk Explorer")
+    assert "<!DOCTYPE html>" in html_out
+    assert "Custom Crosswalk Explorer" in html_out
+    assert "structure.variables.concept_ref" in html_out
+    assert "renderPropertyTable()" in html_out
+
+    # Domain filtering
+    struct_rep = engine.generate_report(["ddi-c@2.6", "fairschema"], domains=["structure", "codelists"])
+    assert set(struct_rep.domains) == {"structure", "codelists"}
+    assert all(r.domain in {"structure", "codelists"} for r in struct_rep.rows)
+
+
+def test_cli_report_command(tmp_path) -> None:
+    from typer.testing import CliRunner
+
+    from dartfx.crosswalk.cli import app
+
+    runner = CliRunner()
+    html_path = tmp_path / "report.html"
+    res_html = runner.invoke(
+        app,
+        ["report", "--specs", "ddi-c@2.6,croissant@1.1", "--format", "html", "-o", str(html_path)],
+    )
+    assert res_html.exit_code == 0, res_html.output
+    assert html_path.exists()
+    assert "<!DOCTYPE html>" in html_path.read_text(encoding="utf-8")
+
+    res_table = runner.invoke(app, ["report", "--specs", "ddi-c@2.6,dcat:us", "--domains", "identification"])
+    assert res_table.exit_code == 0, res_table.output
+    assert "identification.doi" in res_table.output
+
+    res_csv = runner.invoke(app, ["report", "--all", "--format", "csv", "--domains", "identification"])
+    assert res_csv.exit_code == 0, res_csv.output
+    assert "ddi-c@2.6 [match]" in res_csv.output
+    assert "ddi-l@4.0 [match]" in res_csv.output

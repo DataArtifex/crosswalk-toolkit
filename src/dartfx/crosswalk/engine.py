@@ -24,6 +24,7 @@ from dartfx.crosswalk.readers import (
     FairSchemaReader,
 )
 from dartfx.crosswalk.registry import MappingRegistry
+from dartfx.crosswalk.report import CrosswalkCoverageReport, build_coverage_report
 from dartfx.crosswalk.sniff import detect_spec as _detect_spec
 from dartfx.crosswalk.spec import SpecRef
 from dartfx.crosswalk.writers import (
@@ -219,6 +220,25 @@ class CrosswalkEngine:
         ir = self.read(source, source_spec)
         return self.assessor.assess_instance(ir, target_spec)
 
+    def _resolve_spec_list(
+        self,
+        specs: list[str | SpecRef] | None = None,
+        *,
+        include_all_versions: bool = False,
+    ) -> list[SpecRef | str]:
+        if specs:
+            return list(specs)
+        if include_all_versions:
+            target_specs: list[SpecRef | str] = []
+            for d in self.registry.list_specs():
+                if d.versions:
+                    for ver in d.versions:
+                        target_specs.append(SpecRef(spec=d.spec, version=ver))
+                else:
+                    target_specs.append(SpecRef.parse(d.spec).resolved())
+            return target_specs
+        return [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
+
     def generate_matrix(
         self,
         specs: list[str | SpecRef] | None = None,
@@ -226,16 +246,20 @@ class CrosswalkEngine:
         include_all_versions: bool = False,
     ) -> CompatibilityMatrix:
         """Generate a pairwise compatibility matrix across ``specs`` (or all registered specs)."""
-        if specs:
-            target_specs: list[SpecRef | str] = list(specs)
-        elif include_all_versions:
-            target_specs = []
-            for d in self.registry.list_specs():
-                if d.versions:
-                    for ver in d.versions:
-                        target_specs.append(SpecRef(spec=d.spec, version=ver))
-                else:
-                    target_specs.append(SpecRef.parse(d.spec).resolved())
-        else:
-            target_specs = [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
+        target_specs = self._resolve_spec_list(specs, include_all_versions=include_all_versions)
         return self.assessor.build_matrix(target_specs)
+
+    def generate_report(
+        self,
+        specs: list[str | SpecRef] | None = None,
+        *,
+        include_all_versions: bool = False,
+        domains: list[str] | None = None,
+    ) -> CrosswalkCoverageReport:
+        """Generate an in-depth property-by-standard crosswalk coverage report."""
+        target_specs = self._resolve_spec_list(specs, include_all_versions=include_all_versions)
+        return build_coverage_report(
+            self.assessor,
+            target_specs,
+            domains=domains,
+        )

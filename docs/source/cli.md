@@ -74,3 +74,56 @@ dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,croissant@1.1 --format latex
 # SSSOM TSV export
 dartfx-xwalk matrix --specs ddi-c,dcat,croissant@1.1 --format sssom -o crosswalk.sssom.tsv
 ```
+
+### `dartfx-xwalk report`
+
+Generate an in-depth property-by-standard crosswalk report with every IR property flagged by SKOS match quality, requirement level, and native element path (renders a color-coded console `table` + coverage summary by default; also supports interactive `html`, `markdown`, `csv`, and `json`):
+
+```bash
+# Color-coded console Property x Standard table + coverage summary
+dartfx-xwalk report
+
+# Interactive offline HTML explorer with filters, heatmaps, and pairwise diff drawer
+dartfx-xwalk report --format html -o crosswalk_report.html
+
+# Include all declared versions across every registered standard
+dartfx-xwalk report --all --format html -o crosswalk_all_versions.html
+
+# Filter to specific IR domains (e.g. structure, codelists, statistics)
+dartfx-xwalk report --domains structure,codelists,statistics --format markdown -o structure.md
+
+# Wide-format CSV or structured JSON export
+dartfx-xwalk report --specs ddi-c@2.6,dcat:ap-hvd,croissant@1.1,fairschema --format csv -o crosswalk.csv
+dartfx-xwalk report --format json -o crosswalk.json
+```
+
+### `dartfx-xwalk report`
+
+Generate an in-depth **Property × Standard** crosswalk coverage report flagging every canonical IR property's match quality, requirement level, and native element path across standards (`table` by default; also supports interactive `html`, `markdown`, `csv`, and `json`):
+
+```bash
+# Color-coded console table + standards coverage summary
+dartfx-xwalk report
+
+# Standalone interactive HTML explorer (offline-ready, searchable, filterable)
+dartfx-xwalk report --format html -o crosswalk_explorer.html
+
+# Include all declared specification versions
+dartfx-xwalk report --all --format html -o crosswalk_all_versions.html
+
+# Focus on specific IR domains (e.g. structure & codelists) in Markdown or CSV
+dartfx-xwalk report --specs ddi-c@2.6,ddi-l@4.0,croissant@1.1,fairschema \
+  --domains structure,codelists --format markdown -o structure_crosswalk.md
+
+dartfx-xwalk report --format csv -o crosswalk_properties.csv
+dartfx-xwalk report --format json -o crosswalk_report.json
+```
+
+Options:
+- `--specs`: Comma-separated `SpecRef` list (defaults to all registered specs at their default version).
+- `--all`: Expand all declared versions of every registered specification.
+- `--domains`: Optional comma-separated IR domains to include (e.g., `identification,structure,codelists`).
+- `--format` / `-f`: Output format (`table`, `html`, `markdown`, `json`, `csv`).
+- `--title`: Custom title for the HTML explorer.
+- `--paths` / `--no-paths`: Include or omit native element paths in Markdown cells.
+- `--output` / `-o`: Write report to a file instead of stdout.

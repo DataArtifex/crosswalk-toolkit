@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --exact-bg: #dcfce7; --exact-fg: #166534;
+    --close-bg: #e0f2fe; --close-fg: #075985;
+    --broad-bg: #fef9c3; --broad-fg: #854d0e;
+    --narrow-bg: #ffedd5; --narrow-fg: #9a3412;
+    --unmapped-bg: #f1f5f9; --unmapped-fg: #94a3b8;
+    --req-bg: #fee2e2; --req-fg: #991b1b;
+    --rec-bg: #ede9fe; --rec-fg: #5b21b6;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --exact-bg: #064e3b; --exact-fg: #6ee7b7;
+    --close-bg: #0c4a6e; --close-fg: #7dd3fc;
+    --broad-bg: #713f12; --broad-fg: #fde047;
+    --narrow-bg: #7c2d12; --narrow-fg: #fdba74;
+    --unmapped-bg: #1e293b; --unmapped-fg: #64748b;
+    --req-bg: #7f1d1d; --req-fg: #fca5a5;
+    --rec-bg: #4c1d95; --rec-fg: #c4b5fd;
+    --shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45;
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, select, input[type="search"] {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+  }
+  button { cursor: pointer; font-weight: 500; transition: background 0.15s, border-color 0.15s; }
+  button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  main { max-width: 1680px; margin: 0 auto; padding: 18px 24px 64px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tabs {
+    display: flex; gap: 6px; border-bottom: 1px solid var(--border);
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .tab {
+    border: none; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+    padding: 8px 14px; background: transparent; color: var(--muted); font-weight: 600;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+    gap: 10px; align-items: center; box-shadow: var(--shadow);
+  }
+  .toolbar input[type="search"] { min-width: 240px; flex: 1 1 240px; }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; align-items: center; }
+  .pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    cursor: pointer; user-select: none;
+  }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow: auto; max-height: 70vh; box-shadow: var(--shadow);
+  }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  th, td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 7px 10px; }
+  th {
+    background: var(--surface-2); position: sticky; top: 0; z-index: 10;
+    text-align: left; font-weight: 600; white-space: nowrap;
+  }
+  th.sticky-col, td.sticky-col {
+    position: sticky; left: 0; z-index: 11; background: var(--surface);
+    min-width: 260px; max-width: 320px;
+  }
+  th.sticky-col { z-index: 20; background: var(--surface-2); }
+  tr.domain-row td {
+    background: var(--surface-2); font-weight: 700; text-transform: uppercase;
+    font-size: 11px; letter-spacing: 0.05em; color: var(--muted); cursor: pointer;
+  }
+  tr.prop-row:hover td { background: var(--accent-soft); }
+  .prop-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+  .prop-label { color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .cell-btn {
+    cursor: pointer; min-width: 112px; vertical-align: top; transition: outline 0.1s;
+  }
+  .cell-btn:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px;
+    border-radius: 4px; white-space: nowrap;
+  }
+  .m-exactMatch { background: var(--exact-bg); color: var(--exact-fg); }
+  .m-closeMatch { background: var(--close-bg); color: var(--close-fg); }
+  .m-broadMatch { background: var(--broad-bg); color: var(--broad-fg); }
+  .m-narrowMatch { background: var(--narrow-bg); color: var(--narrow-fg); }
+  .m-unmapped { background: var(--unmapped-bg); color: var(--unmapped-fg); }
+  .req-pill {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 0 5px;
+    border-radius: 4px; margin-left: 4px;
+  }
+  .req-required { background: var(--req-bg); color: var(--req-fg); }
+  .req-recommended { background: var(--rec-bg); color: var(--rec-fg); }
+  .native-path {
+    display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: var(--muted); margin-top: 3px; word-break: break-word;
+  }
+  .hide-paths .native-path { display: none; }
+  .cov-bar {
+    height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px;
+  }
+  .cov-bar > span { display: block; height: 100%; background: var(--accent); }
+  .heat { text-align: center; font-weight: 700; cursor: pointer; }
+  .heat-sub { display: block; font-size: 10px; font-weight: 500; opacity: 0.85; }
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 2px; font-size: 14px; font-family: ui-monospace, Menlo, monospace; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .stacked-bar {
+    display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface-2);
+    margin: 8px 0 10px;
+  }
+  .stat-row { display: flex; justify-content: space-between; font-size: 12px; margin: 3px 0; }
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 40; display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(540px, 94vw);
+    background: var(--surface); border-left: 1px solid var(--border); z-index: 50;
+    padding: 18px 20px; overflow-y: auto; transform: translateX(100%); transition: transform 0.18s ease;
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.18);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 14px; }
+  .drawer h2 { margin: 0; font-size: 16px; font-family: ui-monospace, Menlo, monospace; }
+  .detail-list { display: flex; flex-direction: column; gap: 8px; }
+  .detail-item {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface-2);
+  }
+  .detail-item.highlight { border-color: var(--accent); background: var(--accent-soft); }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); }
+  .empty { text-align: center; padding: 28px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>__TITLE__</h1>
+    <div class="meta" id="report-meta"></div>
+  </div>
+  <div class="actions">
+    <button id="btn-export-csv" title="Download currently filtered rows as CSV">Export CSV</button>
+    <button id="btn-export-json" title="Download full JSON report">Export JSON</button>
+    <button id="btn-theme" title="Toggle light/dark theme">Toggle Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="properties">Property × Standard Matrix</button>
+    <button class="tab" data-tab="domains">Domain Coverage Heatmap</button>
+    <button class="tab" data-tab="pairwise">Pairwise Compatibility</button>
+    <button class="tab" data-tab="standards">Standards Overview</button>
+  </nav>
+
+  <section id="tab-properties" class="panel active">
+    <div class="toolbar">
+      <input type="search" id="search-input" placeholder="Search IR path, label, domain, or native element..." />
+      <select id="match-filter">
+        <option value="all">Match: All</option>
+        <option value="exactMatch">Has Exact Match</option>
+        <option value="partial">Has Partial (Close/Broad/Narrow)</option>
+        <option value="unmapped">Has Unmapped Gap</option>
+        <option value="diff">Differences Only (Specs Disagree)</option>
+      </select>
+      <select id="req-filter">
+        <option value="all">Requirement: All</option>
+        <option value="required">Required in ≥1 Spec</option>
+        <option value="recommended">Required or Recommended</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="toggle-paths" checked /> Native paths</label>
+      <label class="toggle"><input type="checkbox" id="toggle-grouped" checked /> Group by domain</label>
+      <div class="pill-row" id="domain-pills"></div>
+      <div class="pill-row" id="spec-pills"></div>
+      <div class="legend">
+        <span>Legend:</span>
+        <span class="badge m-exactMatch">✓ Exact (1.0)</span>
+        <span class="badge m-closeMatch">≈ Close (0.85)</span>
+        <span class="badge m-broadMatch">⊃ Broad (0.65)</span>
+        <span class="badge m-narrowMatch">⊂ Narrow (0.50)</span>
+        <span class="badge m-unmapped">— Unmapped (0.0)</span>
+        <span class="req-pill req-required">REQ</span>
+        <span class="req-pill req-recommended">REC</span>
+        <span style="margin-left:auto" id="row-count"></span>
+      </div>
+    </div>
+    <div class="table-wrap" id="prop-table-wrap"></div>
+  </section>
+
+  <section id="tab-domains" class="panel">
+    <div class="table-wrap" id="domain-table-wrap"></div>
+  </section>
+
+  <section id="tab-pairwise" class="panel">
+    <p style="color:var(--muted); margin-top:0;">
+      Directed preservation fidelity (<strong>Source → Target</strong>). Click any cell to inspect exact, degraded, lost, and missing-required fields for that pair.
+    </p>
+    <div class="table-wrap" id="pairwise-table-wrap"></div>
+  </section>
+
+  <section id="tab-standards" class="panel">
+    <div class="cards-grid" id="standards-grid"></div>
+  </section>
+</main>
+
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawer-title"></h2>
+      <div id="drawer-sub" style="color:var(--muted);font-size:12px;margin-top:2px;"></div>
+    </div>
+    <button id="drawer-close">Close</button>
+  </div>
+  <div id="drawer-body"></div>
+</aside>
+
+<script>
+const REPORT = __PAYLOAD__;
+const MATCH_META = {
+  exactMatch: { label: "✓ Exact", short: "✓", weight: 1.0 },
+  closeMatch: { label: "≈ Close", short: "≈", weight: 0.85 },
+  broadMatch: { label: "⊃ Broad", short: "⊃", weight: 0.65 },
+  narrowMatch: { label: "⊂ Narrow", short: "⊂", weight: 0.50 },
+  unmapped: { label: "—", short: "—", weight: 0.0 },
+};
+
+const state = {
+  search: "",
+  domain: "all",
+  matchFilter: "all",
+  reqFilter: "all",
+  showPaths: true,
+  grouped: true,
+  activeSpecs: new Set(REPORT.specs),
+  collapsedDomains: new Set(),
+};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (v) => `${Math.round(v * 100)}%`;
+
+function heatStyle(score) {
+  if (score >= 0.85) return "background:var(--exact-bg);color:var(--exact-fg);";
+  if (score >= 0.65) return "background:var(--close-bg);color:var(--close-fg);";
+  if (score >= 0.45) return "background:var(--broad-bg);color:var(--broad-fg);";
+  if (score > 0) return "background:var(--narrow-bg);color:var(--narrow-fg);";
+  return "background:var(--unmapped-bg);color:var(--unmapped-fg);";
+}
+
+function renderHeaderAndKpis() {
+  document.getElementById("report-meta").textContent =
+    `Generated ${REPORT.generated_at} · ${REPORT.specs.length} specifications · ${REPORT.rows.length} IR properties · ${REPORT.domains.length} domains`;
+
+  const sorted = [...REPORT.spec_summaries].sort((a, b) => b.weighted_score - a.weighted_score);
+  const top = sorted[0];
+  const avgScore = sorted.reduce((a, b) => a + b.weighted_score, 0) / (sorted.length || 1);
+  const universalCount = REPORT.rows.filter((r) => r.supported_count === REPORT.specs.length).length;
+
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="label">IR Properties</div><div class="value">${REPORT.rows.length}</div><div class="sub">Across ${REPORT.domains.length} canonical domains</div></div>
+    <div class="kpi"><div class="label">Standards Compared</div><div class="value">${REPORT.specs.length}</div><div class="sub">Weighted avg coverage ${pct(avgScore)}</div></div>
+    <div class="kpi"><div class="label">Highest Coverage</div><div class="value">${top ? esc(top.spec) : "—"}</div><div class="sub">${top ? `${pct(top.weighted_score)} weighted (${top.supported_count}/${top.total_properties} props)` : ""}</div></div>
+    <div class="kpi"><div class="label">Universal Properties</div><div class="value">${universalCount}</div><div class="sub">Mapped across all ${REPORT.specs.length} standards</div></div>
+  `;
+}
+
+function renderPills() {
+  const domBox = document.getElementById("domain-pills");
+  domBox.innerHTML = `<span style="font-size:11px;color:var(--muted);font-weight:600;">Domain:</span>` +
+    [`all`, ...REPORT.domains].map((d) =>
+      `<span class="pill ${state.domain === d ? "active" : ""}" data-domain="${esc(d)}">${d === "all" ? "All Domains" : esc(d)}</span>`
+    ).join("");
+  domBox.querySelectorAll(".pill").forEach((el) => el.addEventListener("click", () => {
+    state.domain = el.dataset.domain;
+    renderPills();
+    renderPropertyTable();
+  }));
+
+  const specBox = document.getElementById("spec-pills");
+  specBox.innerHTML = `<span style="font-size:11px;color:var(--muted);font-weight:600;">Columns:</span>` +
+    REPORT.specs.map((s) =>
+      `<span class="pill ${state.activeSpecs.has(s) ? "active" : ""}" data-spec="${esc(s)}">${esc(s)}</span>`
+    ).join("");
+  specBox.querySelectorAll(".pill").forEach((el) => el.addEventListener("click", () => {
+    const sp = el.dataset.spec;
+    if (state.activeSpecs.has(sp)) {
+      if (state.activeSpecs.size > 1) state.activeSpecs.delete(sp);
+    } else {
+      state.activeSpecs.add(sp);
+    }
+    renderPills();
+    renderPropertyTable();
+  }));
+}
+
+function getFilteredRows() {
+  const q = state.search.trim().toLowerCase();
+  const visibleSpecs = REPORT.specs.filter((s) => state.activeSpecs.has(s));
+  return REPORT.rows.filter((row) => {
+    if (state.domain !== "all" && row.domain !== state.domain) return false;
+    if (q) {
+      const hay = [
+        row.ir_path, row.label, row.domain,
+        ...visibleSpecs.map((s) => row.cells[s]?.target_path || ""),
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    const matches = visibleSpecs.map((s) => row.cells[s].match);
+    const reqs = visibleSpecs.map((s) => row.cells[s].requirement);
+    if (state.matchFilter === "exactMatch" && !matches.includes("exactMatch")) return false;
+    if (state.matchFilter === "partial" && !matches.some((m) => ["closeMatch", "broadMatch", "narrowMatch"].includes(m))) return false;
+    if (state.matchFilter === "unmapped" && !matches.includes("unmapped")) return false;
+    if (state.matchFilter === "diff" && new Set(matches).size <= 1) return false;
+    if (state.reqFilter === "required" && !reqs.includes("required")) return false;
+    if (state.reqFilter === "recommended" && !reqs.some((r) => r === "required" || r === "recommended")) return false;
+    return true;
+  });
+}
+
+function renderPropertyTable() {
+  const wrap = document.getElementById("prop-table-wrap");
+  wrap.classList.toggle("hide-paths", !state.showPaths);
+  const visibleSpecs = REPORT.specs.filter((s) => state.activeSpecs.has(s));
+  const rows = getFilteredRows();
+  document.getElementById("row-count").textContent = `Showing ${rows.length} of ${REPORT.rows.length} properties`;
+
+  if (!rows.length) {
+    wrap.innerHTML = `<div class="empty">No properties match the active filters.</div>`;
+    return;
+  }
+
+  let htmlRows = "";
+  const buildRowHtml = (row) => {
+    const covCount = visibleSpecs.filter((s) => row.cells[s].match !== "unmapped").length;
+    const covPct = visibleSpecs.length ? covCount / visibleSpecs.length : 0;
+    const tds = visibleSpecs.map((spec) => {
+      const c = row.cells[spec];
+      const meta = MATCH_META[c.match];
+      const reqTag = c.requirement === "required"
+        ? `<span class="req-pill req-required">REQ</span>`
+        : c.requirement === "recommended"
+          ? `<span class="req-pill req-recommended">REC</span>`
+          : "";
+      const tp = c.target_path ? `<span class="native-path">${esc(c.target_path)}</span>` : "";
+      return `<td class="cell-btn" data-path="${esc(row.ir_path)}" data-spec="${esc(spec)}">
+        <span class="badge m-${c.match}">${meta.label}</span>${reqTag}${tp}
+      </td>`;
+    }).join("");
+    return `<tr class="prop-row">
+      <td class="sticky-col cell-btn" data-path="${esc(row.ir_path)}" data-spec="">
+        <div class="prop-path">${esc(row.ir_path)}</div>
+        <div class="prop-label">${esc(row.label)} · ${covCount}/${visibleSpecs.length} specs</div>
+        <div class="cov-bar"><span style="width:${Math.round(covPct * 100)}%"></span></div>
+      </td>
+      ${tds}
+    </tr>`;
+  };
+
+  if (state.grouped) {
+    for (const dom of REPORT.domains) {
+      const domRows = rows.filter((r) => r.domain === dom);
+      if (!domRows.length) continue;
+      const collapsed = state.collapsedDomains.has(dom);
+      htmlRows += `<tr class="domain-row" data-dom-toggle="${esc(dom)}">
+        <td colspan="${visibleSpecs.length + 1}">${collapsed ? "▸" : "▾"} ${esc(dom)} (${domRows.length})</td>
+      </tr>`;
+      if (!collapsed) {
+        htmlRows += domRows.map(buildRowHtml).join("");
+      }
+    }
+  } else {
+    htmlRows = rows.map(buildRowHtml).join("");
+  }
+
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th class="sticky-col">Canonical IR Property</th>
+      ${visibleSpecs.map((s) => `<th>${esc(s)}</th>`).join("")}
+    </tr></thead>
+    <tbody>${htmlRows}</tbody>
+  </table>`;
+
+  wrap.querySelectorAll("[data-dom-toggle]").forEach((tr) => tr.addEventListener("click", () => {
+    const d = tr.dataset.domToggle;
+    if (state.collapsedDomains.has(d)) state.collapsedDomains.delete(d);
+    else state.collapsedDomains.add(d);
+    renderPropertyTable();
+  }));
+
+  wrap.querySelectorAll(".cell-btn").forEach((td) => td.addEventListener("click", () => {
+    openPropertyDrawer(td.dataset.path, td.dataset.spec);
+  }));
+}
+
+function renderDomainHeatmap() {
+  const wrap = document.getElementById("domain-table-wrap");
+  const rowsHtml = REPORT.domain_summaries.map((d) => {
+    const cells = REPORT.specs.map((s) => {
+      const score = d.spec_scores[s] ?? 0;
+      const sup = d.spec_supported[s] ?? 0;
+      return `<td class="heat" style="${heatStyle(score)}" data-dom-jump="${esc(d.domain)}">
+        ${pct(score)}<span class="heat-sub">${sup}/${d.property_count}</span>
+      </td>`;
+    }).join("");
+    return `<tr><td class="sticky-col"><strong>${esc(d.domain)}</strong> <span style="color:var(--muted)">(${d.property_count})</span></td>${cells}</tr>`;
+  }).join("");
+
+  wrap.innerHTML = `<table>
+    <thead><tr><th class="sticky-col">IR Domain</th>${REPORT.specs.map((s) => `<th style="text-align:center">${esc(s)}</th>`).join("")}</tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>`;
+
+  wrap.querySelectorAll("[data-dom-jump]").forEach((td) => td.addEventListener("click", () => {
+    state.domain = td.dataset.domJump;
+    renderPills();
+    renderPropertyTable();
+    switchTab("properties");
+  }));
+}
+
+function renderPairwiseMatrix() {
+  const wrap = document.getElementById("pairwise-table-wrap");
+  const cellMap = new Map(REPORT.matrix.cells.map((c) => [`${c.source}||${c.target}`, c]));
+  const rowsHtml = REPORT.specs.map((src) => {
+    const tds = REPORT.specs.map((tgt) => {
+      if (src === tgt) {
+        return `<td class="heat" style="background:var(--surface-2);color:var(--muted);cursor:default;">100%</td>`;
+      }
+      const c = cellMap.get(`${src}||${tgt}`);
+      const score = c ? c.fidelity_score : 0;
+      return `<td class="heat" style="${heatStyle(score)}" data-pair-src="${esc(src)}" data-pair-tgt="${esc(tgt)}">
+        ${pct(score)}<span class="heat-sub">${c ? `${c.exact_count}/${c.evaluated_count} exact` : ""}</span>
+      </td>`;
+    }).join("");
+    return `<tr><td class="sticky-col"><strong>${esc(src)}</strong></td>${tds}</tr>`;
+  }).join("");
+
+  wrap.innerHTML = `<table>
+    <thead><tr><th class="sticky-col">Source → Target</th>${REPORT.specs.map((s) => `<th style="text-align:center">${esc(s)}</th>`).join("")}</tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>`;
+
+  wrap.querySelectorAll("[data-pair-src]").forEach((td) => td.addEventListener("click", () => {
+    openPairDrawer(td.dataset.pairSrc, td.dataset.pairTgt);
+  }));
+}
+
+function renderStandardsOverview() {
+  const grid = document.getElementById("standards-grid");
+  grid.innerHTML = REPORT.spec_summaries.map((s) => {
+    const t = s.total_properties || 1;
+    const seg = (cnt, color) => cnt ? `<div style="width:${(cnt / t) * 100}%;background:${color};"></div>` : "";
+    return `<div class="card">
+      <h3>${esc(s.spec)}</h3>
+      <div class="sub">${esc(s.label)}</div>
+      <div class="stat-row"><span>Weighted Score</span><strong>${pct(s.weighted_score)}</strong></div>
+      <div class="stat-row"><span>Supported Properties</span><strong>${s.supported_count} / ${s.total_properties} (${pct(s.coverage_ratio)})</strong></div>
+      <div class="stacked-bar" title="Exact / Close / Broad / Narrow / Unmapped">
+        ${seg(s.exact_count, "#16a34a")}
+        ${seg(s.close_count, "#0284c7")}
+        ${seg(s.broad_count, "#ca8a04")}
+        ${seg(s.narrow_count, "#ea580c")}
+        ${seg(s.unmapped_count, "#cbd5e1")}
+      </div>
+      <div class="stat-row"><span>Exact / Close / Broad / Narrow</span><span>${s.exact_count} / ${s.close_count} / ${s.broad_count} / ${s.narrow_count}</span></div>
+      <div class="stat-row"><span>Unmapped</span><span>${s.unmapped_count}</span></div>
+      <div class="stat-row"><span>Profile Constraints</span><span>${s.required_count} required · ${s.recommended_count} recommended</span></div>
+    </div>`;
+  }).join("");
+}
+
+function openDrawer(title, subtitle, bodyHtml) {
+  document.getElementById("drawer-title").textContent = title;
+  document.getElementById("drawer-sub").textContent = subtitle;
+  document.getElementById("drawer-body").innerHTML = bodyHtml;
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer-backdrop").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+}
+
+function openPropertyDrawer(irPath, focusedSpec) {
+  const row = REPORT.rows.find((r) => r.ir_path === irPath);
+  if (!row) return;
+  const items = REPORT.specs.map((spec) => {
+    const c = row.cells[spec];
+    const meta = MATCH_META[c.match];
+    const reqTag = c.requirement === "required"
+      ? `<span class="req-pill req-required">REQUIRED</span>`
+      : c.requirement === "recommended"
+        ? `<span class="req-pill req-recommended">RECOMMENDED</span>`
+        : "";
+    return `<div class="detail-item ${spec === focusedSpec ? "highlight" : ""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong>${esc(spec)}</strong>
+        <div><span class="badge m-${c.match}">${meta.label} (${c.weight})</span>${reqTag}</div>
+      </div>
+      ${c.target_path ? `<div class="native-path" style="display:block;margin-top:5px;">Path: ${esc(c.target_path)}</div>` : `<div class="native-path" style="display:block;margin-top:5px;">Not mapped</div>`}
+      ${c.loss_note ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">Note: ${esc(c.loss_note)}</div>` : ""}
+    </div>`;
+  }).join("");
+  openDrawer(row.ir_path, `${row.label} · Domain: ${row.domain} · Supported in ${row.supported_count}/${REPORT.specs.length} specs`, `<div class="detail-list">${items}</div>`);
+}
+
+function baseSpecName(specRefStr) {
+  return specRefStr.split("@")[0].split(":")[0];
+}
+
+function openPairDrawer(src, tgt) {
+  const sameSpec = baseSpecName(src) === baseSpecName(tgt);
+  const lost = [], degraded = [], preserved = [], missingReq = [];
+  for (const row of REPORT.rows) {
+    const sc = row.cells[src];
+    const tc = row.cells[tgt];
+    const srcSupported = sc.match !== "unmapped";
+    const tgtSupported = tc.match !== "unmapped";
+    if (srcSupported) {
+      if (!tgtSupported) {
+        lost.push({ row, sc, tc });
+      } else if ((sameSpec && tc.weight >= sc.weight) || tc.match === "exactMatch") {
+        preserved.push({ row, sc, tc });
+      } else {
+        degraded.push({ row, sc, tc });
+      }
+    } else if (tgtSupported && tc.requirement === "required") {
+      missingReq.push({ row, sc, tc });
+    }
+  }
+  const renderGroup = (title, items, badgeClass) => {
+    if (!items.length) return "";
+    return `<h3 style="margin:14px 0 8px;font-size:13px;">${title} (${items.length})</h3>
+      <div class="detail-list">${items.map(({ row, sc, tc }) => `
+        <div class="detail-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <span class="prop-path">${esc(row.ir_path)}</span>
+            <span class="badge ${badgeClass}">${esc(tc.match)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+            ${esc(sc.target_path || "—")} → ${esc(tc.target_path || "unmapped")}
+          </div>
+          ${tc.loss_note ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(tc.loss_note)}</div>` : ""}
+        </div>`).join("")}
+      </div>`;
+  };
+  const cell = REPORT.matrix.cells.find((c) => c.source === src && c.target === tgt);
+  const scoreStr = cell ? pct(cell.fidelity_score) : "—";
+  openDrawer(
+    `${src} → ${tgt}`,
+    `Fidelity: ${scoreStr} · ${preserved.length} preserved · ${degraded.length} degraded · ${lost.length} lost · ${missingReq.length} missing required`,
+    renderGroup("Missing Required in Target", missingReq, "req-required") +
+    renderGroup("Lost / Unmapped", lost, "m-unmapped") +
+    renderGroup("Degraded / Partial", degraded, "m-broadMatch") +
+    renderGroup("Preserved", preserved, "m-exactMatch")
+  );
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+}
+
+function downloadBlob(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("search-input").addEventListener("input", (e) => { state.search = e.target.value; renderPropertyTable(); });
+document.getElementById("match-filter").addEventListener("change", (e) => { state.matchFilter = e.target.value; renderPropertyTable(); });
+document.getElementById("req-filter").addEventListener("change", (e) => { state.reqFilter = e.target.value; renderPropertyTable(); });
+document.getElementById("toggle-paths").addEventListener("change", (e) => { state.showPaths = e.target.checked; renderPropertyTable(); });
+document.getElementById("toggle-grouped").addEventListener("change", (e) => { state.grouped = e.target.checked; renderPropertyTable(); });
+document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+});
+document.getElementById("btn-export-json").addEventListener("click", () => {
+  downloadBlob("crosswalk_report.json", JSON.stringify(REPORT, null, 2), "application/json");
+});
+document.getElementById("btn-export-csv").addEventListener("click", () => {
+  const visibleSpecs = REPORT.specs.filter((s) => state.activeSpecs.has(s));
+  const rows = getFilteredRows();
+  const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const header = ["domain", "ir_path", "label", ...visibleSpecs.flatMap((s) => [`${s} [match]`, `${s} [requirement]`, `${s} [target_path]`])];
+  const lines = [header.map(csvEsc).join(",")];
+  for (const r of rows) {
+    lines.push([r.domain, r.ir_path, r.label, ...visibleSpecs.flatMap((s) => [r.cells[s].match, r.cells[s].requirement, r.cells[s].target_path || ""])].map(csvEsc).join(","));
+  }
+  downloadBlob("crosswalk_report.csv", lines.join("\n") + "\n", "text/csv");
+});
+
+renderHeaderAndKpis();
+renderPills();
+renderPropertyTable();
+renderDomainHeatmap();
+renderPairwiseMatrix();
+renderStandardsOverview();
+</script>
+</body>
+</html>

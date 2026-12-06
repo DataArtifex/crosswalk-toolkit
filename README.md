@@ -84,6 +84,10 @@ matrix = engine.generate_matrix(
     ["ddi-c@2.6", "dcat:ap-hvd", "cdif:complete", "croissant@1.0", "croissant@1.1", "fairschema"]
 )
 print(matrix.to_markdown())
+
+# 4. Generate an in-depth Property × Standard crosswalk report (HTML, Markdown, CSV, JSON)
+report = engine.generate_report(["ddi-c@2.6", "ddi-l@4.0", "dcat:ap-hvd", "croissant@1.1", "fairschema"])
+Path("crosswalk_explorer.html").write_text(report.to_html(), encoding="utf-8")
 ```
 
 ### Command Line (`dartfx-xwalk`)
@@ -101,8 +105,12 @@ dartfx-xwalk convert study.xml --to croissant@1.1 -o study.croissant.jsonld -r r
 # Assess compatibility without writing converted output (--from auto-detected from file)
 dartfx-xwalk assess study.xml --to dcat:ap-hvd --format markdown
 
-# Export a pairwise compatibility matrix to LaTeX or SSSOM TSV
+# Export a pairwise compatibility matrix (console table by default; --all for all versions)
+dartfx-xwalk matrix --all
 dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,cdif,croissant@1.0,croissant@1.1,fairschema --format latex
+
+# Generate an in-depth Property × Standard crosswalk report (table, html, markdown, csv, json)
+dartfx-xwalk report --format html -o crosswalk_explorer.html
 ```
 
 ## Plugin Entry Points

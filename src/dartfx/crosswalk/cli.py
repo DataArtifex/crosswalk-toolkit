@@ -235,3 +235,122 @@ def matrix_cmd(
         console.print(f"[green]Wrote {fmt} matrix to {output}[/green]")
     else:
         typer.echo(rendered)
+
+
+_RICH_MATCH_BADGE: dict[str, str] = {
+    "exactMatch": "[green]✓[/green]",
+    "closeMatch": "[cyan]≈[/cyan]",
+    "broadMatch": "[yellow]⊃[/yellow]",
+    "narrowMatch": "[orange3]⊂[/orange3]",
+    "unmapped": "[dim]·[/dim]",
+}
+
+
+def _build_report_tables(rep: Any) -> tuple[Table, Table]:
+    prop_table = Table(title="Property-by-Standard Crosswalk Report")
+    prop_table.add_column("Domain", style="magenta", no_wrap=True)
+    prop_table.add_column("IR Property", style="cyan", no_wrap=True)
+    for spec in rep.specs:
+        prop_table.add_column(spec, justify="center", min_width=4)
+
+    for row in rep.rows:
+        cells: list[str] = [row.domain, row.ir_path]
+        for spec in rep.specs:
+            cell = row.cells[spec]
+            badge = _RICH_MATCH_BADGE.get(cell.match, "[dim]·[/dim]")
+            if cell.match != "unmapped" and cell.requirement == "required":
+                badge = f"{badge}[bold red]![/bold red]"
+            elif cell.match != "unmapped" and cell.requirement == "recommended":
+                badge = f"{badge}[dim]*[/dim]"
+            cells.append(badge)
+        prop_table.add_row(*cells)
+
+    sum_table = Table(title="Standards Coverage Summary")
+    sum_table.add_column("Specification", style="cyan", no_wrap=True)
+    sum_table.add_column("Supported", justify="right")
+    sum_table.add_column("Exact", justify="right", style="green")
+    sum_table.add_column("Partial", justify="right", style="yellow")
+    sum_table.add_column("Unmapped", justify="right", style="dim")
+    sum_table.add_column("Req", justify="right", style="red")
+    sum_table.add_column("Weighted", justify="right", style="bold")
+    for s in rep.spec_summaries:
+        partial = s.close_count + s.broad_count + s.narrow_count
+        sum_table.add_row(
+            s.spec,
+            f"{s.supported_count}/{s.total_properties} ({s.coverage_ratio:.0%})",
+            str(s.exact_count),
+            str(partial),
+            str(s.unmapped_count),
+            str(s.required_count),
+            f"{s.weighted_score:.0%}",
+        )
+    return prop_table, sum_table
+
+
+@app.command("report")
+def report_cmd(
+    specs: Annotated[str | None, typer.Option("--specs", help="Comma-separated spec refs")] = None,
+    all_versions: Annotated[
+        bool,
+        typer.Option("--all", help="Include all declared versions of every registered specification"),
+    ] = False,
+    domains: Annotated[
+        str | None,
+        typer.Option("--domains", help="Comma-separated IR domains to include (e.g. structure,codelists)"),
+    ] = None,
+    fmt: Annotated[
+        Literal["table", "html", "markdown", "json", "csv"],
+        typer.Option("--format", "-f", help="Report format (default: console table; use 'html' for interactive)"),
+    ] = "table",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Optional output file path")] = None,
+    title: Annotated[
+        str,
+        typer.Option("--title", help="Report title (used for HTML export)"),
+    ] = "Data Artifex Crosswalk Explorer",
+    no_paths: Annotated[
+        bool,
+        typer.Option("--no-paths", help="Omit native element paths in Markdown output for a more compact table"),
+    ] = False,
+) -> None:
+    """Generate an in-depth property-by-standard crosswalk coverage report (table, html, markdown, json, csv)."""
+    engine = CrosswalkEngine()
+    spec_list: list[str] | None = [s.strip() for s in specs.split(",") if s.strip()] if specs else None
+    domain_list: list[str] | None = [d.strip() for d in domains.split(",") if d.strip()] if domains else None
+    rep = engine.generate_report(
+        spec_list,  # type: ignore[arg-type]
+        include_all_versions=all_versions,
+        domains=domain_list,
+    )
+
+    if fmt == "table":
+        prop_table, sum_table = _build_report_tables(rep)
+        legend = (
+            "[dim]Legend: [green]✓[/green] exact  [cyan]≈[/cyan] close  [yellow]⊃[/yellow] broad  "
+            "[orange3]⊂[/orange3] narrow  · unmapped  [bold red]![/bold red] required  * recommended[/dim]"
+        )
+        if output:
+            rec_console = Console(record=True, no_color=True, width=160)
+            rec_console.print(prop_table)
+            rec_console.print(sum_table)
+            output.write_text(rec_console.export_text(), encoding="utf-8")
+            console.print(f"[green]Wrote table report to {output}[/green]")
+        else:
+            console.print(prop_table)
+            console.print(legend)
+            console.print(sum_table)
+        return
+
+    if fmt == "html":
+        rendered = rep.to_html(title=title)
+    elif fmt == "json":
+        rendered = rep.to_json()
+    elif fmt == "csv":
+        rendered = rep.to_csv()
+    else:
+        rendered = rep.to_markdown(include_paths=not no_paths)
+
+    if output:
+        output.write_text(rendered, encoding="utf-8")
+        console.print(f"[green]Wrote {fmt} report to {output}[/green]")
+    else:
+        typer.echo(rendered)
