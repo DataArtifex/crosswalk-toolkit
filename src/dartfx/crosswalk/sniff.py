@@ -33,11 +33,15 @@ def _sniff_xml(text: str) -> SpecRef | None:
             ver = "1.2.2"
         return SpecRef(spec="ddi-c", version=ver)
 
-    if re.search(r"<(?:[A-Za-z0-9_.-]+:)?DDIInstance\b", head) or "ddi:instance:3_3" in head:
-        return SpecRef(spec="ddi-l", version="3.3")
-
-    if "ddi:instance:4" in head:
+    if "https://ddialliance.org/ddi" in head or "ddi:instance:4" in head:
         return SpecRef(spec="ddi-l", version="4.0")
+
+    if (
+        "ddi:instance:3_3" in head
+        or "ddi:reusable:3_3" in head
+        or re.search(r"<(?:[A-Za-z0-9_.-]+:)?(?:DDIInstance|FragmentInstance)\b", head)
+    ):
+        return SpecRef(spec="ddi-l", version="3.3")
 
     if "<rdf:RDF" in head or "http://www.w3.org/1999/02/22-rdf-syntax-ns#" in head:
         return _sniff_rdf_text(text)
@@ -143,6 +147,10 @@ def _sniff_python_object(source: Any) -> SpecRef | None:
     if cls_name == "codeBookType" or "ddicodebook" in mod_name:
         cb_ver = getattr(source, "version", None)
         return SpecRef(spec="ddi-c", version=str(cb_ver) if cb_ver else "2.6")
+    if "ddilifecycle.model_3_3" in mod_name:
+        return SpecRef(spec="ddi-l", version="3.3")
+    if "ddilifecycle" in mod_name:
+        return SpecRef(spec="ddi-l", version="4.0")
     if cls_name == "DatasetSchema" and "fairschema" in mod_name:
         return SpecRef(spec="fairschema", version="1.0")
     if cls_name == "SocrataDataset" or (

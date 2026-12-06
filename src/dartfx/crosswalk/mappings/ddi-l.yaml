@@ -77,9 +77,14 @@ mappings:
     match: exactMatch
     requirement: optional
   - ir_path: coverage.universe
-    target_path: "UniverseScheme/Universe"
+    target_path: "UniverseScheme/Universe | PopulationScheme/Population"
     match: exactMatch
     requirement: optional
+    version_overrides:
+      "3.3":
+        target_path: "UniverseScheme/Universe"
+        match: exactMatch
+        loss_note: "DDI-L 3.3 uses UniverseScheme/Universe (PopulationScheme was introduced in DDI-L 4.0)."
   - ir_path: access_and_rights.license
     target_path: "Citation/Copyright"
     match: closeMatch
@@ -259,9 +264,14 @@ mappings:
     match: exactMatch
     requirement: optional
   - ir_path: practices.reusable_concepts
-    target_path: "ConceptScheme/Concept (URN-referenced)"
+    target_path: "ConceptScheme/Concept (URN-referenced, broader/narrower hierarchy)"
     match: exactMatch
     requirement: optional
+    version_overrides:
+      "3.3":
+        target_path: "ConceptScheme/Concept (URN-referenced)"
+        match: exactMatch
+        loss_note: "Concept.broader_reference hierarchical SKOS-style links were introduced in DDI-L 4.0."
   - ir_path: practices.reusable_questions
     target_path: "QuestionScheme/QuestionItem & InstrumentScheme"
     match: exactMatch

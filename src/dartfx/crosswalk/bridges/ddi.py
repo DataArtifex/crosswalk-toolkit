@@ -185,3 +185,65 @@ class FairSchemaToDdiCdiBridge(DirectBridge):
         )
         exporter = DdiCdiExporter(export_opts)
         return exporter.to_rdf_graph(schema)[0]
+
+
+class DdiLifecycleVersionBridge(DirectBridge):
+    """Direct version bridge ``ddi-l@3.3 <-> ddi-l@4.0`` delegating to ``dartfx-ddi``."""
+
+    source_spec = "ddi-l"
+    target_spec = "ddi-l"
+
+    def convert(
+        self,
+        source: Any,
+        version: str | None = None,
+        profile: str | None = None,
+        **options: Any,
+    ) -> Any:
+        """Convert between DDI-Lifecycle 3.3 and 4.0 XML or Pydantic models.
+
+        Options:
+            as_xml (bool): When converting to 3.3, emit multi-namespace 3.3 XML (default ``True``
+                when input is XML/Path or ``as_xml=True``, else returns ``model_3_3`` instance).
+            strict (bool): Enforce strict DDI 3.3 compatibility (raises ``ValueError`` on
+                4.0-only types/fields when ``True``).
+            pretty (bool): Pretty-print XML output (default ``True``).
+            wrap_fragment (bool): Wrap single fragment in ``<ddi:FragmentInstance>`` (default ``False``).
+        """
+        _ = profile
+        try:
+            from dartfx.ddi.ddilifecycle import from_ddi33_xml, model_3_3, to_ddi33_xml
+            from dartfx.ddi.ddilifecycle.model_4_0_rc1 import CogsValue
+        except ImportError as err:
+            raise ImportError(
+                "DDI-Lifecycle version bridge requires 'dartfx-ddi'. Install with: pip install 'dartfx-crosswalk[ddi]'"
+            ) from err
+
+        target_ver = (version or "4.0").strip()
+        strict = bool(options.get("strict", False))
+        pretty = bool(options.get("pretty", True))
+        wrap_fragment = bool(options.get("wrap_fragment", False))
+        is_xml_input = isinstance(source, (str, Path, bytes))
+        as_xml = bool(options.get("as_xml", is_xml_input))
+
+        if target_ver.startswith("4"):
+            if isinstance(source, CogsValue):
+                if "model_3_3" in type(source).__module__:
+                    return model_3_3.to_ddi40(source)
+                return source
+            if isinstance(source, (str, Path, bytes)):
+                return from_ddi33_xml(source, target_model="4.0")
+            raise TypeError(f"Unsupported DDI-Lifecycle source type: {type(source).__name__}")
+
+        # Target is DDI-Lifecycle 3.3
+        if isinstance(source, CogsValue):
+            obj_33 = source if "model_3_3" in type(source).__module__ else model_3_3.from_ddi40(source, strict=strict)
+            if as_xml:
+                return to_ddi33_xml(obj_33, pretty=pretty, strict=strict, wrap_fragment=wrap_fragment)
+            return obj_33
+        if isinstance(source, (str, Path, bytes)):
+            obj_33 = from_ddi33_xml(source, target_model="3.3")
+            if as_xml:
+                return to_ddi33_xml(obj_33, pretty=pretty, strict=strict, wrap_fragment=wrap_fragment)
+            return obj_33
+        raise TypeError(f"Unsupported DDI-Lifecycle source type: {type(source).__name__}")

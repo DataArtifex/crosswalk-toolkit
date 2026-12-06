@@ -12,6 +12,7 @@ from dartfx.crosswalk.base import DirectBridge, SpecReader, SpecWriter
 from dartfx.crosswalk.bridges.ddi import (
     DdiCodebookToCdiBridge,
     DdiCodebookToLifecycleBridge,
+    DdiLifecycleVersionBridge,
     FairSchemaToDdiCdiBridge,
     FairSchemaToDdiLifecycleBridge,
 )
@@ -21,6 +22,7 @@ from dartfx.crosswalk.readers import (
     CroissantReader,
     DcatReader,
     DdiCodebookReader,
+    DdiLifecycleReader,
     FairSchemaReader,
 )
 from dartfx.crosswalk.registry import MappingRegistry
@@ -62,6 +64,7 @@ class CrosswalkEngine:
     def _register_builtins(self) -> None:
         for reader in (
             DdiCodebookReader(),
+            DdiLifecycleReader(),
             FairSchemaReader(),
             CroissantReader(),
             DcatReader(),
@@ -81,6 +84,7 @@ class CrosswalkEngine:
         for bridge in (
             DdiCodebookToLifecycleBridge(),
             DdiCodebookToCdiBridge(),
+            DdiLifecycleVersionBridge(),
             FairSchemaToDdiLifecycleBridge(),
             FairSchemaToDdiCdiBridge(),
         ):
@@ -189,6 +193,16 @@ class CrosswalkEngine:
                 if ir is not None
                 else self.assessor.assess_specs(src_ref, tgt_ref)
             )
+            if src_ref.spec == "ddi-l" and tgt_ref.spec == "ddi-l" and (tgt_ref.version or "").startswith("3"):
+                try:
+                    from dartfx.ddi.ddilifecycle import validate_ddi33_compatibility
+                    from dartfx.ddi.ddilifecycle.model_4_0_rc1 import CogsValue
+
+                    if isinstance(source, CogsValue):
+                        for issue in validate_ddi33_compatibility(source):
+                            report.warnings.append(f"{issue.path}: {issue.message}")
+                except Exception:
+                    pass
             return CrosswalkResult(output=output, ir=ir, report=report)
 
         if strategy == "direct":
