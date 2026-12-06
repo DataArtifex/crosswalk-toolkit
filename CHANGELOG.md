@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-05
+
+### Added
+- **Hub-and-Spoke Crosswalk Engine (`CrosswalkEngine`)**: Central orchestrator converting dataset metadata via the 10-facet `FairMetadataIR` Pydantic v2 hub (`identification`, `descriptive`, `agents`, `coverage`, `access_and_rights`, `methodology`, `distributions`, `structure`, `codelists`, `provenance`) with multilingual (`I18nText`) support.
+- **Version & Profile Addressing (`SpecRef`)**: Supports `spec[@version][:profile[,profile...]]` syntax with default versions `ddi-c@2.6`, `croissant@1.1`, `dcat@3.0`, `cdif@2.0`, `fairschema@1.0`, `ddi-l@3.3`, and `ddi-cdi@1.0`.
+- **Declarative Mapping Registry (`MappingRegistry`)**: YAML-backed mappings per specification (`ddi-c`, `ddi-l`, `ddi-cdi`, `dcat`, `cdif`, `croissant`, `fairschema`) with SKOS/SSSOM match predicates, `since_version`/`until_version` ranges, `version_overrides`, and composite profile resolution.
+- **Compatibility & Matrix Engine (`CompatibilityAssessor`)**: Static (`assess()` / `assess_compatibility()`) and instance-level (`assess_instance()`) fidelity scoring, `lost`/`degraded`/`missing_required`/`missing_recommended` diagnostics, pairwise `CompatibilityMatrix` (Markdown, CSV, LaTeX, JSON), and SSSOM TSV export.
+- **Built-in Readers & Writers**:
+  - `DdiCodebookReader` / `DdiCodebookWriter` (`2.6`, `2.5`, `1.2.2`).
+  - `DcatReader` (including `dataset_uri` catalog selection, `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`) / `DcatWriter` (`us`, `w3c`, `ap`, `ap-hvd`), plus public `DdiCodebookDcatConverter` & `codebook_to_dcat_graph`.
+  - `CdifReader` / `CdifWriter` (`discovery`, `data_description`, `complete`), plus public `DdiCodebookCdifConverter`.
+  - `CroissantReader` / `CroissantWriter` (`1.1`, `1.0`), including `conformsTo`, `cr:isEnumeration` code-list round-trips, `equivalentProperty`, `isArray`, multilingual maps, and RAI metadata.
+  - `FairSchemaReader` (`#/$defs/` `$ref` & `allOf` resolution) / `FairSchemaWriter` (`file_id` filtering & multi-file collision disambiguation).
+- **Direct Fast-Path Bridges**: `DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`, `FairSchemaToDdiLifecycleBridge`, and `FairSchemaToDdiCdiBridge`.
+- **Auto-Sniffing Helper (`detect_spec`) & Plugin Architecture**: Programmatic `detect_spec()` helper, `SpecReader.sniff()` hook, and `importlib.metadata` entry-point discovery (`dartfx.crosswalk.readers`, `dartfx.crosswalk.writers`, `dartfx.crosswalk.mappings`).
+- **Typer CLI (`dartfx-xwalk`)**: `specs`, `detect`, `convert` (optional `--from`, `--rdf-format`), `assess` (optional `--from` with file), and `matrix` commands.
+- **Sphinx Documentation**: Full user guide (`overview`, `quickstart`, `architecture`, `specifications`, `assessment`, `plugins`, `cli`) and autodoc API reference.
