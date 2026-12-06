@@ -86,21 +86,67 @@ facets:
   - path: structure.variables
     label: Variables / Columns / Fields
     domain: structure
+    tier: core
+  - path: structure.variables.name
+    label: Variable Name / Column Identifier
+    domain: structure
+    tier: core
+  - path: structure.variables.label
+    label: Variable Label
+    domain: structure
+    tier: core
+  - path: structure.variables.description
+    label: Variable Description / Notes
+    domain: structure
+    tier: core
+  - path: structure.variables.data_type
+    label: Variable Data Type
+    domain: structure
+    tier: core
   - path: structure.variables.concept_ref
     label: Variable Concept URI / Ontology Link
     domain: structure
+    tier: core
   - path: structure.variables.unit
     label: Measurement Unit
     domain: structure
+    tier: core
   - path: structure.variables.measurement_level
     label: Measurement Level / Scale
     domain: structure
-  - path: structure.variables.question_text
-    label: Survey Question Text
+    tier: core
+  - path: structure.variables.weight_var
+    label: Variable Weight Flag & Weight Linkage
     domain: structure
+    tier: extended
+  - path: structure.variables.universe
+    label: Variable-Level Universe / Subpopulation
+    domain: structure
+    tier: extended
+  - path: structure.variable_groups
+    label: Variable Groups / Logical Sections
+    domain: structure
+    tier: extended
   - path: structure.relations
     label: Foreign Keys / Table Relations
     domain: structure
+    tier: core
+  - path: structure.variables.question_text
+    label: Survey Question Literal Text
+    domain: questions
+    tier: extended
+  - path: questions.pre_post_text
+    label: Pre- & Post-Question Text
+    domain: questions
+    tier: extended
+  - path: questions.interviewer_instructions
+    label: Interviewer Instructions
+    domain: questions
+    tier: extended
+  - path: questions.instruments
+    label: Structured Questionnaires & Control Flow
+    domain: questions
+    tier: extended
   - path: codelists.categories
     label: Code Lists / Categories
     domain: codelists
@@ -113,6 +159,11 @@ facets:
   - path: statistics.summary
     label: Variable Summary Statistics
     domain: statistics
+    tier: core
+  - path: statistics.weighted
+    label: Weighted Summary Statistics & Frequencies
+    domain: statistics
+    tier: extended
   - path: validation_constraints.pattern
     label: Regex / Format Constraints
     domain: validation_constraints
@@ -140,3 +191,24 @@ facets:
   - path: multilingual.i18n
     label: Multilingual Text Maps
     domain: descriptive
+    tier: core
+  - path: practices.variable_cascade
+    label: Variable Cascade (Conceptual → Represented → Instance)
+    domain: practices
+    tier: extended
+  - path: practices.reusable_codelists
+    label: Reusable / Referenced Code Lists
+    domain: practices
+    tier: extended
+  - path: practices.reusable_categories
+    label: Reusable Category / Value Items
+    domain: practices
+    tier: extended
+  - path: practices.reusable_concepts
+    label: Reusable Concept Schemes & Semantic Linking
+    domain: practices
+    tier: extended
+  - path: practices.reusable_questions
+    label: Reusable Question & Instrument Banks
+    domain: practices
+    tier: extended

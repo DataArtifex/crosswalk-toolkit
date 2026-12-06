@@ -204,3 +204,74 @@ mappings:
     match: narrowMatch
     requirement: optional
     loss_note: "DDI-C 2.5 supports limited xml:lang repetition compared to DDI-L or JSON-LD."
+  - ir_path: structure.variables.name
+    target_path: "dataDscr/var/@name"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.label
+    target_path: "dataDscr/var/labl"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.description
+    target_path: "dataDscr/var/txt"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.data_type
+    target_path: "dataDscr/var/varFormat/@type"
+    match: closeMatch
+    requirement: optional
+    loss_note: "DDI-C varFormat/@type is coarse (numeric/character) compared to full JSON Schema/XSD types."
+  - ir_path: structure.variables.weight_var
+    target_path: "dataDscr/var/@wgt | dataDscr/var/@wgt-var"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.universe
+    target_path: "dataDscr/var/universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variable_groups
+    target_path: "dataDscr/varGrp"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.weighted
+    target_path: "dataDscr/var/sumStat/@wgtd | catStat/@wgtd"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.pre_post_text
+    target_path: "dataDscr/var/qstn/preQTxt | postQTxt"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.interviewer_instructions
+    target_path: "dataDscr/var/qstn/ivuInstr"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.instruments
+    target_path: "dataDscr/var/qstn/forward | backward"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "DDI-C only captures inline routing hints, not full structured instrument control flow."
+  - ir_path: practices.variable_cascade
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-Codebook models flat instance variables without Conceptual/Represented/Instance cascade."
+  - ir_path: practices.reusable_codelists
+    target_path: "dataDscr/var/catgry"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "Categories are repeated inline per variable rather than referenced from a shared CodeListScheme."
+  - ir_path: practices.reusable_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-Codebook lacks standalone reusable Category objects."
+  - ir_path: practices.reusable_concepts
+    target_path: "dataDscr/var/concept/@vocabURI"
+    match: closeMatch
+    requirement: optional
+    loss_note: "External concept URIs supported via @vocabURI, without an embedded ConceptScheme."
+  - ir_path: practices.reusable_questions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questions are embedded inline on variables rather than managed in a reusable QuestionScheme."

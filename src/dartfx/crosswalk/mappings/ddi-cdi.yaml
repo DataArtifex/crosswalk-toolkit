@@ -200,3 +200,73 @@ mappings:
     target_path: "cdi:InternationalString"
     match: exactMatch
     requirement: optional
+  - ir_path: structure.variables.name
+    target_path: "cdi:InstanceVariable/name"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.label
+    target_path: "cdi:InstanceVariable/displayLabel"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.description
+    target_path: "cdi:InstanceVariable/definition"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.data_type
+    target_path: "cdi:SubstantiveValueDomain/recommendedDataType"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.weight_var
+    target_path: "cdi:MeasureComponent (role=weight)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Modeled via component roles rather than a dedicated survey weight-variable link."
+  - ir_path: structure.variables.universe
+    target_path: "cdi:ConceptualVariable/takesConceptsFrom -> cdi:Universe"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variable_groups
+    target_path: "cdi:VariableCollection"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.weighted
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighted frequency/summary tables are outside DDI-CDI core scope."
+  - ir_path: questions.pre_post_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey questionnaire text is outside DDI-CDI scope."
+  - ir_path: questions.interviewer_instructions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Interviewer instructions are outside DDI-CDI scope."
+  - ir_path: questions.instruments
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questionnaire instruments are outside DDI-CDI scope."
+  - ir_path: practices.variable_cascade
+    target_path: "cdi:ConceptualVariable → RepresentedVariable → InstanceVariable"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_codelists
+    target_path: "cdi:CodeList (first-class IRI resource)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_categories
+    target_path: "cdi:Category & cdi:CategorySet (first-class IRI resource)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_concepts
+    target_path: "cdi:Concept & cdi:ConceptSystem (first-class IRI resource)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_questions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DDI-CDI focuses on cross-domain data & process integration, not question banks."

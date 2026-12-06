@@ -153,7 +153,7 @@ def test_coverage_report_formats_and_domain_filter() -> None:
 
     # CSV wide format
     csv_out = rep.to_csv()
-    assert "domain,ir_path,label,supported_specs,coverage_pct" in csv_out
+    assert "domain,tier,ir_path,label,supported_specs,coverage_pct" in csv_out
     assert "croissant@1.1 [match]" in csv_out
     assert "structure.variables.concept_ref" in csv_out
 
@@ -173,10 +173,23 @@ def test_coverage_report_formats_and_domain_filter() -> None:
     assert "structure.variables.concept_ref" in html_out
     assert "renderPropertyTable()" in html_out
 
-    # Domain filtering
+    # Domain & tier filtering + practices score quantification
     struct_rep = engine.generate_report(["ddi-c@2.6", "fairschema"], domains=["structure", "codelists"])
     assert set(struct_rep.domains) == {"structure", "codelists"}
     assert all(r.domain in {"structure", "codelists"} for r in struct_rep.rows)
+
+    prac_rep = engine.generate_report(["ddi-l@4.0", "ddi-cdi@1.0", "fairschema", "ddi-c@2.6", "dcat:us"])
+    by_spec = {s.spec: s for s in prac_rep.spec_summaries}
+    assert by_spec["ddi-l@4.0"].practices_score == 1.0
+    assert (by_spec["fairschema@1.0"].practices_score or 0.0) > (by_spec["ddi-c@2.6"].practices_score or 0.0)
+    assert (by_spec["ddi-c@2.6"].practices_score or 0.0) > (by_spec["dcat@3.0:us"].practices_score or 0.0)
+
+    core_rep = engine.generate_report(["ddi-l@4.0", "fairschema"], tier="core")
+    ext_rep = engine.generate_report(["ddi-l@4.0", "fairschema"], tier="extended")
+    assert all(r.tier == "core" for r in core_rep.rows)
+    assert all(r.tier == "extended" for r in ext_rep.rows)
+    assert "practices.variable_cascade" in {r.ir_path for r in ext_rep.rows}
+    assert "structure.variables.name" in {r.ir_path for r in core_rep.rows}
 
 
 def test_cli_report_command(tmp_path, monkeypatch) -> None:

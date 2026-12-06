@@ -211,6 +211,11 @@
   <section id="tab-properties" class="panel active">
     <div class="toolbar">
       <input type="search" id="search-input" placeholder="Search IR path, label, domain, or native element..." />
+      <select id="tier-filter">
+        <option value="all">Tier: All</option>
+        <option value="core">Core Only</option>
+        <option value="extended">Extended &amp; Practices</option>
+      </select>
       <select id="match-filter">
         <option value="all">Match: All</option>
         <option value="exactMatch">Has Exact Match</option>
@@ -283,6 +288,7 @@ const MATCH_META = {
 const state = {
   search: "",
   domain: "all",
+  tierFilter: "all",
   matchFilter: "all",
   reqFilter: "all",
   showPaths: true,
@@ -353,6 +359,7 @@ function getFilteredRows() {
   const visibleSpecs = REPORT.specs.filter((s) => state.activeSpecs.has(s));
   return REPORT.rows.filter((row) => {
     if (state.domain !== "all" && row.domain !== state.domain) return false;
+    if (state.tierFilter !== "all" && (row.tier || "core") !== state.tierFilter) return false;
     if (q) {
       const hay = [
         row.ir_path, row.label, row.domain,
@@ -401,9 +408,10 @@ function renderPropertyTable() {
         <span class="badge m-${c.match}">${meta.label}</span>${reqTag}${tp}
       </td>`;
     }).join("");
+    const tierPill = row.tier === "extended" ? ` <span class="req-pill" style="background:var(--surface-2);color:var(--muted);">EXT</span>` : "";
     return `<tr class="prop-row">
       <td class="sticky-col cell-btn" data-path="${esc(row.ir_path)}" data-spec="">
-        <div class="prop-path">${esc(row.ir_path)}</div>
+        <div class="prop-path">${esc(row.ir_path)}${tierPill}</div>
         <div class="prop-label">${esc(row.label)} · ${covCount}/${visibleSpecs.length} specs</div>
         <div class="cov-bar"><span style="width:${Math.round(covPct * 100)}%"></span></div>
       </td>
@@ -509,6 +517,7 @@ function renderStandardsOverview() {
       <h3>${esc(s.spec)}</h3>
       <div class="sub">${esc(s.label)}</div>
       <div class="stat-row"><span>Weighted Score</span><strong>${pct(s.weighted_score)}</strong></div>
+      ${s.practices_score !== null && s.practices_score !== undefined ? `<div class="stat-row"><span>Practices &amp; Reusability</span><strong>${pct(s.practices_score)}</strong></div>` : ""}
       <div class="stat-row"><span>Supported Properties</span><strong>${s.supported_count} / ${s.total_properties} (${pct(s.coverage_ratio)})</strong></div>
       <div class="stacked-bar" title="Exact / Close / Broad / Narrow / Unmapped">
         ${seg(s.exact_count, "#16a34a")}
@@ -628,6 +637,7 @@ function downloadBlob(filename, content, mime) {
 
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 document.getElementById("search-input").addEventListener("input", (e) => { state.search = e.target.value; renderPropertyTable(); });
+document.getElementById("tier-filter").addEventListener("change", (e) => { state.tierFilter = e.target.value; renderPropertyTable(); });
 document.getElementById("match-filter").addEventListener("change", (e) => { state.matchFilter = e.target.value; renderPropertyTable(); });
 document.getElementById("req-filter").addEventListener("change", (e) => { state.reqFilter = e.target.value; renderPropertyTable(); });
 document.getElementById("toggle-paths").addEventListener("change", (e) => { state.showPaths = e.target.checked; renderPropertyTable(); });

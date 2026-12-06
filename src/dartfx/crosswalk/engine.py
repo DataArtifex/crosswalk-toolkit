@@ -255,6 +255,7 @@ class CrosswalkEngine:
         *,
         include_all_versions: bool = False,
         domains: list[str] | None = None,
+        tier: Literal["all", "core", "extended"] = "all",
     ) -> CrosswalkCoverageReport:
         """Generate an in-depth property-by-standard crosswalk coverage report."""
         target_specs = self._resolve_spec_list(specs, include_all_versions=include_all_versions)
@@ -262,4 +263,5 @@ class CrosswalkEngine:
             self.assessor,
             target_specs,
             domains=domains,
+            tier=tier,
         )

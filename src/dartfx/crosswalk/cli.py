@@ -313,9 +313,11 @@ def _build_report_tables(rep: Any) -> tuple[Table, Table]:
     sum_table.add_column("Partial", justify="right", style="yellow")
     sum_table.add_column("Unmapped", justify="right", style="dim")
     sum_table.add_column("Req", justify="right", style="red")
+    sum_table.add_column("Practices", justify="right", style="magenta")
     sum_table.add_column("Weighted", justify="right", style="bold")
     for s in rep.spec_summaries:
         partial = s.close_count + s.broad_count + s.narrow_count
+        prac = f"{s.practices_score:.0%}" if s.practices_score is not None else "—"
         sum_table.add_row(
             s.spec,
             f"{s.supported_count}/{s.total_properties} ({s.coverage_ratio:.0%})",
@@ -323,6 +325,7 @@ def _build_report_tables(rep: Any) -> tuple[Table, Table]:
             str(partial),
             str(s.unmapped_count),
             str(s.required_count),
+            prac,
             f"{s.weighted_score:.0%}",
         )
     return prop_table, sum_table
@@ -337,8 +340,12 @@ def report_cmd(
     ] = False,
     domains: Annotated[
         str | None,
-        typer.Option("--domains", help="Comma-separated IR domains to include (e.g. structure,codelists)"),
+        typer.Option("--domains", help="Comma-separated IR domains to include (e.g. structure,codelists,practices)"),
     ] = None,
+    tier: Annotated[
+        Literal["all", "core", "extended"],
+        typer.Option("--tier", help="Filter IR properties by tier (all, core, extended)"),
+    ] = "all",
     fmt: Annotated[
         Literal["table", "html", "markdown", "json", "csv"],
         typer.Option("--format", "-f", help="Report format (default: console table; use 'html' for interactive)"),
@@ -368,6 +375,7 @@ def report_cmd(
         spec_list,  # type: ignore[arg-type]
         include_all_versions=all_versions,
         domains=domain_list,
+        tier=tier,
     )
 
     if fmt == "table":

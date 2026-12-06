@@ -205,6 +205,7 @@ class VariableStats(BaseModel):
     stdev: float | None = None
     valid_count: int | None = None
     missing_count: int | None = None
+    is_weighted: bool = False
 
 
 class FieldConstraints(BaseModel):
@@ -230,6 +231,7 @@ class CodeCategory(BaseModel):
     label: I18nText | None = None
     is_missing: bool = False
     frequency: int | None = None
+    weighted_frequency: float | None = None
 
 
 class CodeList(BaseModel):
@@ -277,10 +279,17 @@ class VariableField(BaseModel):
     is_array: bool = False
     nullable: bool = True
     is_key: bool = False
+    is_weight: bool = False
+    weight_variable_id: str | None = None
+    universe: I18nText | None = None
+    variable_group: str | None = None
     codelist_id: str | None = None
     stats: VariableStats | None = None
     constraints: FieldConstraints | None = None
     question_text: I18nText | None = None
+    question_pre_text: I18nText | None = None
+    question_post_text: I18nText | None = None
+    interviewer_instructions: I18nText | None = None
 
 
 class TableStructure(BaseModel):
@@ -423,16 +432,36 @@ class FairMetadataIR(BaseModel):
             paths.add("structure.tables")
         if self.structure.variables:
             paths.add("structure.variables")
+            if any(v.name for v in self.structure.variables):
+                paths.add("structure.variables.name")
+            if any(v.label for v in self.structure.variables):
+                paths.add("structure.variables.label")
+            if any(v.description for v in self.structure.variables):
+                paths.add("structure.variables.description")
+            if any(v.data_type for v in self.structure.variables):
+                paths.add("structure.variables.data_type")
             if any(v.concept_ref for v in self.structure.variables):
                 paths.add("structure.variables.concept_ref")
             if any(v.unit for v in self.structure.variables):
                 paths.add("structure.variables.unit")
             if any(v.measurement_level for v in self.structure.variables):
                 paths.add("structure.variables.measurement_level")
+            if any(v.is_weight or v.weight_variable_id for v in self.structure.variables):
+                paths.add("structure.variables.weight_var")
+            if any(v.universe for v in self.structure.variables):
+                paths.add("structure.variables.universe")
+            if any(v.variable_group for v in self.structure.variables):
+                paths.add("structure.variable_groups")
             if any(v.question_text for v in self.structure.variables):
                 paths.add("structure.variables.question_text")
+            if any(v.question_pre_text or v.question_post_text for v in self.structure.variables):
+                paths.add("questions.pre_post_text")
+            if any(v.interviewer_instructions for v in self.structure.variables):
+                paths.add("questions.interviewer_instructions")
             if any(v.stats is not None for v in self.structure.variables):
                 paths.add("statistics.summary")
+                if any(v.stats is not None and v.stats.is_weighted for v in self.structure.variables):
+                    paths.add("statistics.weighted")
             if any(v.constraints is not None and v.constraints.pattern for v in self.structure.variables):
                 paths.add("validation_constraints.pattern")
             if any(
@@ -449,6 +478,8 @@ class FairMetadataIR(BaseModel):
                 paths.add("codelists.missing_flags")
             if any(cat.frequency is not None for cl in self.codelists.values() for cat in cl.categories):
                 paths.add("codelists.frequencies")
+            if any(cat.weighted_frequency is not None for cl in self.codelists.values() for cat in cl.categories):
+                paths.add("statistics.weighted")
 
         # Methodology
         if self.methodology.sampling:

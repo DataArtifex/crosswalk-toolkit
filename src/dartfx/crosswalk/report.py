@@ -8,6 +8,7 @@ import io
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -49,6 +50,7 @@ class PropertyRow(BaseModel):
     ir_path: str
     label: str
     domain: str
+    tier: Literal["core", "extended"] = "core"
     cells: dict[str, PropertySpecCell] = Field(default_factory=dict)
     supported_count: int = 0
     exact_count: int = 0
@@ -80,6 +82,7 @@ class SpecCoverageSummary(BaseModel):
     recommended_count: int
     coverage_ratio: float
     weighted_score: float
+    practices_score: float | None = None
 
 
 class CrosswalkCoverageReport(BaseModel):
@@ -101,7 +104,7 @@ class CrosswalkCoverageReport(BaseModel):
         """Render a wide-format CSV with IR properties as rows and per-standard columns."""
         buf = io.StringIO()
         writer = csv.writer(buf, lineterminator="\n")
-        header = ["domain", "ir_path", "label", "supported_specs", "coverage_pct"]
+        header = ["domain", "tier", "ir_path", "label", "supported_specs", "coverage_pct"]
         for spec in self.specs:
             header.extend([f"{spec} [match]", f"{spec} [requirement]", f"{spec} [target_path]"])
         writer.writerow(header)
@@ -109,6 +112,7 @@ class CrosswalkCoverageReport(BaseModel):
         for row in self.rows:
             out: list[str] = [
                 row.domain,
+                row.tier,
                 row.ir_path,
                 row.label,
                 f"{row.supported_count}/{len(self.specs)}",
@@ -131,14 +135,17 @@ class CrosswalkCoverageReport(BaseModel):
             "",
             "## 1. Standards Coverage Summary",
             "",
-            "| Specification | Label | Supported | Exact | Close | Broad | Narrow | Unmapped | Req | Rec | Weighted |",
-            "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            "| Specification | Label | Supported | Exact | Close | Broad | Narrow "
+            "| Unmapped | Req | Rec | Practices | Weighted |",
+            "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
         ]
         for s in self.spec_summaries:
+            prac = f"{s.practices_score:.0%}" if s.practices_score is not None else "—"
             lines.append(
                 f"| `{s.spec}` | {s.label} | {s.supported_count}/{s.total_properties} ({s.coverage_ratio:.0%}) "
                 f"| {s.exact_count} | {s.close_count} | {s.broad_count} | {s.narrow_count} "
-                f"| {s.unmapped_count} | {s.required_count} | {s.recommended_count} | **{s.weighted_score:.0%}** |"
+                f"| {s.unmapped_count} | {s.required_count} | {s.recommended_count} "
+                f"| {prac} | **{s.weighted_score:.0%}** |"
             )
 
         lines.extend(
@@ -220,6 +227,7 @@ def build_coverage_report(
     specs: list[SpecRef | str],
     *,
     domains: list[str] | None = None,
+    tier: Literal["all", "core", "extended"] = "all",
 ) -> CrosswalkCoverageReport:
     """Build an in-depth :class:`CrosswalkCoverageReport` across ``specs``."""
     registry = assessor.registry
@@ -247,7 +255,10 @@ def build_coverage_report(
         facet = facet_lookup.get(path)
         domain = facet.domain if facet else path.split(".", 1)[0]
         label = facet.label if facet else path.replace(".", " › ").replace("_", " ").title()
+        row_tier: Literal["core", "extended"] = facet.tier if facet else "extended"
         if domain_filter and domain.lower() not in domain_filter:
+            continue
+        if tier != "all" and row_tier != tier:
             continue
 
         if domain not in seen_domains:
@@ -282,6 +293,7 @@ def build_coverage_report(
                 ir_path=path,
                 label=label,
                 domain=domain,
+                tier=row_tier,
                 cells=cells,
                 supported_count=supported,
                 exact_count=exact,
@@ -315,6 +327,10 @@ def build_coverage_report(
                 elif cell.requirement == "recommended":
                     rec_count += 1
         supported_cnt = total_props - counts["unmapped"]
+        prac_rows = rows_by_domain.get("practices", [])
+        prac_score = (
+            round(sum(r.cells[spec_label].weight for r in prac_rows) / len(prac_rows), 4) if prac_rows else None
+        )
         spec_summaries.append(
             SpecCoverageSummary(
                 spec=spec_label,
@@ -330,6 +346,7 @@ def build_coverage_report(
                 recommended_count=rec_count,
                 coverage_ratio=round(supported_cnt / total_props, 4) if total_props else 0.0,
                 weighted_score=round(weight_sum / total_props, 4) if total_props else 0.0,
+                practices_score=prac_score,
             )
         )
 

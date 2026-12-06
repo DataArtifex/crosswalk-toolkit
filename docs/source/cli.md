@@ -122,7 +122,8 @@ dartfx-xwalk report --format json -o -   # Stream JSON to stdout
 Options:
 - `--specs`: Comma-separated `SpecRef` list (defaults to all registered specs at their default version).
 - `--all`: Expand all declared versions of every registered specification.
-- `--domains`: Optional comma-separated IR domains to include (e.g., `identification,structure,codelists`).
+- `--domains`: Optional comma-separated IR domains to include (e.g., `identification,structure,questions,practices`).
+- `--tier`: Filter IR properties by tier (`all`, `core`, `extended`).
 - `--format` / `-f`: Output format (`table`, `html`, `markdown`, `json`, `csv`).
 - `--title`: Custom title for the HTML explorer.
 - `--paths` / `--no-paths`: Include or omit native element paths in Markdown cells.

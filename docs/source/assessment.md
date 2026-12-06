@@ -107,14 +107,24 @@ While the pairwise matrix summarizes aggregate directed fidelity, `engine.genera
 ```python
 report = engine.generate_report(
     ["ddi-c@2.6", "ddi-l@4.0", "dcat:ap-hvd", "cdif:complete", "croissant@1.1", "fairschema"],
-    domains=None,  # Optional domain filter, e.g. ["structure", "codelists"]
+    domains=None,  # Optional domain filter, e.g. ["structure", "questions", "practices"]
+    tier="all",    # "all", "core", or "extended"
 )
 
 report.to_html(title="FAIR Metadata Crosswalk Explorer")  # Standalone interactive HTML explorer
 report.to_markdown(include_paths=True)                    # Full Markdown report with native paths
-report.to_csv()                                           # Wide CSV (match, requirement, target_path)
+report.to_csv()                                           # Wide CSV (tier, match, requirement, target_path)
 report.to_json()                                          # Full structured Pydantic JSON
 ```
+
+### Property Tiers & FAIR Practices Quantification
+
+Canonical IR paths in `ir_facets.yaml` are organized by **domain** (including `structure`, `codelists`, `statistics`, `questions`, and `practices`) and tagged with a **`tier`**:
+
+- **`core`**: Baseline discovery, access, distribution, and core tabular variable attributes (`structure.variables.name`, `label`, `description`, `data_type`, `concept_ref`, `unit`, `measurement_level`, etc.).
+- **`extended`**: Survey-grade extensions (`structure.variables.weight_var`, `universe`, `structure.variable_groups`, `statistics.weighted`, `questions.*`) and **architectural practices** (`practices.variable_cascade`, `practices.reusable_codelists`, `practices.reusable_categories`, `practices.reusable_concepts`, `practices.reusable_questions`).
+
+Each standard's `SpecCoverageSummary.practices_score` quantifies its weighted support across the `practices` domain (`0%`–`100%`), surfaced in the console summary table, Markdown summary, JSON payload, and interactive HTML **Standards Overview** cards.
 
 The standalone **interactive HTML explorer** (`--format html`, zero external CDN dependencies) includes:
 - **Property × Standard Matrix**: Sticky headers and property column, collapsible domain groups, live search across IR paths/labels/native elements, match & requirement filters, a **Differences Only** filter, native-path toggle, column toggles, and a slide-over detail drawer for every property.

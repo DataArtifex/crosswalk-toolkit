@@ -194,3 +194,67 @@ mappings:
     target_path: "InternationalString/String"
     match: exactMatch
     requirement: optional
+  - ir_path: structure.variables.name
+    target_path: "Variable/VariableName"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.label
+    target_path: "Variable/Label"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.description
+    target_path: "Variable/Description"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.data_type
+    target_path: "VariableRepresentation/*Representation/@type"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.weight_var
+    target_path: "Variable/WeightVariableReference | DataCollection/Weighting"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.universe
+    target_path: "Variable/UniverseReference"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variable_groups
+    target_path: "VariableScheme/VariableGroup"
+    match: exactMatch
+    requirement: optional
+  - ir_path: statistics.weighted
+    target_path: "SummaryStatistic/Weighted | CategoryStatistics/Weighted"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.pre_post_text
+    target_path: "QuestionItem/QuestionText (pre/post constructs)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.interviewer_instructions
+    target_path: "InterviewerInstructionScheme/Instruction"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.instruments
+    target_path: "InstrumentScheme/Instrument / ControlConstructScheme"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.variable_cascade
+    target_path: "ConceptualVariable → RepresentedVariable → Variable"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_codelists
+    target_path: "CodeListScheme/CodeList (URN-referenced)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_categories
+    target_path: "CategoryScheme/Category (URN-referenced)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_concepts
+    target_path: "ConceptScheme/Concept (URN-referenced)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_questions
+    target_path: "QuestionScheme/QuestionItem & InstrumentScheme"
+    match: exactMatch
+    requirement: optional

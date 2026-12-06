@@ -250,3 +250,83 @@ mappings:
     target_path: "RDF @lang literals"
     match: exactMatch
     requirement: optional
+  - ir_path: structure.variables.name
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT is a dataset catalog vocabulary and does not model variable names."
+  - ir_path: structure.variables.label
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable labels."
+  - ir_path: structure.variables.description
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable descriptions."
+  - ir_path: structure.variables.data_type
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable data types."
+  - ir_path: structure.variables.weight_var
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable weights."
+  - ir_path: structure.variables.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable-level universes."
+  - ir_path: structure.variable_groups
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable groups."
+  - ir_path: statistics.weighted
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model weighted statistics."
+  - ir_path: questions.pre_post_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model survey questions."
+  - ir_path: questions.interviewer_instructions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model interviewer instructions."
+  - ir_path: questions.instruments
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model structured questionnaires."
+  - ir_path: practices.variable_cascade
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT has no variable model."
+  - ir_path: practices.reusable_codelists
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable code lists."
+  - ir_path: practices.reusable_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model variable categories."
+  - ir_path: practices.reusable_concepts
+    target_path: "dcat:theme / dcat:themeTaxonomy (skos:ConceptScheme)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Supports reusable SKOS ConceptSchemes at dataset/catalog level only."
+  - ir_path: practices.reusable_questions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model question banks."

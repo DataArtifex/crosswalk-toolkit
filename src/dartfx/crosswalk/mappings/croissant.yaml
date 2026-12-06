@@ -265,3 +265,81 @@ mappings:
         target_path: "i18n dict[lang, str] on name/description"
         match: exactMatch
         loss_note: ""
+  - ir_path: structure.variables.name
+    target_path: "cr:Field/name"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.label
+    target_path: "cr:Field/name"
+    match: closeMatch
+    requirement: recommended
+    loss_note: "Croissant does not separate machine name from human label on cr:Field."
+  - ir_path: structure.variables.description
+    target_path: "cr:Field/description"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.data_type
+    target_path: "cr:Field/dataType"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.weight_var
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant has no survey weight-variable annotation."
+  - ir_path: structure.variables.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Variable-level universe is not supported in Croissant."
+  - ir_path: structure.variable_groups
+    target_path: "cr:Field/subField"
+    match: narrowMatch
+    requirement: optional
+    loss_note: "Nested subFields represent hierarchical structs rather than logical survey variable groups."
+  - ir_path: statistics.weighted
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighted statistics are not supported in Croissant."
+  - ir_path: questions.pre_post_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey question pre/post text is not supported in Croissant."
+  - ir_path: questions.interviewer_instructions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Interviewer instructions are not supported in Croissant."
+  - ir_path: questions.instruments
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Structured questionnaires are not supported in Croissant."
+  - ir_path: practices.variable_cascade
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant defines flat cr:Field instances without a conceptual/represented cascade."
+  - ir_path: practices.reusable_codelists
+    target_path: "cr:RecordSet (isEnumeration=true) + cr:references"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Multiple fields can reference a shared enumeration RecordSet within the dataset."
+  - ir_path: practices.reusable_categories
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant has no standalone reusable Category resources."
+  - ir_path: practices.reusable_concepts
+    target_path: "cr:Field/equivalentProperty"
+    match: exactMatch
+    requirement: optional
+    since_version: "1.1"
+    loss_note: "Introduced in Croissant 1.1 via cr:Field/equivalentProperty."
+  - ir_path: practices.reusable_questions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant does not model reusable question banks."

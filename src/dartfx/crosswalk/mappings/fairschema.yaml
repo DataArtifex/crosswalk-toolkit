@@ -194,3 +194,73 @@ mappings:
     target_path: "I18nString (dict[lang, str])"
     match: exactMatch
     requirement: optional
+  - ir_path: structure.variables.name
+    target_path: "properties.<name>"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.label
+    target_path: "properties.<name>.title | fair:label"
+    match: exactMatch
+    requirement: recommended
+  - ir_path: structure.variables.description
+    target_path: "properties.<name>.description | fair:description"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variables.data_type
+    target_path: "properties.<name>.type | format"
+    match: exactMatch
+    requirement: required
+  - ir_path: structure.variables.weight_var
+    target_path: "links[rel=statistics|frequencies] (weight_var)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Weight variable linkage is captured in statistics/frequency sidecars."
+  - ir_path: structure.variables.universe
+    target_path: "properties.<name>.fair:universe | fair:universeRef"
+    match: exactMatch
+    requirement: optional
+  - ir_path: structure.variable_groups
+    target_path: "$defs / nested object groupings"
+    match: closeMatch
+    requirement: optional
+  - ir_path: statistics.weighted
+    target_path: "links[rel=statistics|frequencies] (is_weighted, weight_var)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: questions.pre_post_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "FAIRSchema QuestionItem nodes capture question text, not separate pre/post text."
+  - ir_path: questions.interviewer_instructions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Interviewer instructions are not modeled in FAIRSchema."
+  - ir_path: questions.instruments
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questionnaire control flow is outside FAIRSchema scope."
+  - ir_path: practices.variable_cascade
+    target_path: "fair:conceptualVariableRef / fair:representedVariableRef / fair:instanceVariableRef"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_codelists
+    target_path: "$defs/<CodeList> ($ref) | fair:classificationRef"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_categories
+    target_path: "$defs entries & external URI refs"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Reusable via JSON Schema $defs/$ref rather than a dedicated CategoryScheme."
+  - ir_path: practices.reusable_concepts
+    target_path: "fair:conceptRef | fair:classificationRef | fair:unitTypeRef"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_questions
+    target_path: "$defs/<QuestionItem> ($ref)"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Reusable QuestionItem definitions supported in $defs without full instrument routing."

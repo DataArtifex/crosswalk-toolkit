@@ -48,6 +48,7 @@ class IrFacetDef(BaseModel):
     path: str
     label: str
     domain: str
+    tier: Literal["core", "extended"] = "core"
 
 
 class MappingOverride(BaseModel):

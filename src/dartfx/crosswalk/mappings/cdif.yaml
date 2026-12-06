@@ -221,3 +221,107 @@ mappings:
     target_path: "JSON-LD @language"
     match: exactMatch
     requirement: optional
+  - ir_path: structure.variables.name
+    target_path: "schema:PropertyValue/name"
+    match: exactMatch
+    requirement: required
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+        requirement: optional
+      data_description:
+        requirement: required
+  - ir_path: structure.variables.label
+    target_path: "schema:PropertyValue/alternateName | name"
+    match: closeMatch
+    requirement: recommended
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+        requirement: optional
+  - ir_path: structure.variables.description
+    target_path: "schema:PropertyValue/description"
+    match: exactMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+  - ir_path: structure.variables.data_type
+    target_path: "cdi:hasPhysicalMapping / schema:additionalType"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+  - ir_path: structure.variables.weight_var
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey weight-variable linkage is not specified in CDIF 2.0 core."
+  - ir_path: structure.variables.universe
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Variable-level universe is outside CDIF 2.0 core."
+  - ir_path: structure.variable_groups
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Logical variable groups are outside CDIF 2.0 core."
+  - ir_path: statistics.weighted
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Weighted statistics are outside CDIF 2.0 core."
+  - ir_path: questions.pre_post_text
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Survey question pre/post text is outside CDIF 2.0 core."
+  - ir_path: questions.interviewer_instructions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Interviewer instructions are outside CDIF 2.0 core."
+  - ir_path: questions.instruments
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Questionnaire instruments are outside CDIF 2.0 core."
+  - ir_path: practices.variable_cascade
+    target_path: "cdi:InstanceVariable / cdi:RepresentedVariable (data_description)"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+  - ir_path: practices.reusable_codelists
+    target_path: "schema:DefinedTermSet / skos:ConceptScheme"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+  - ir_path: practices.reusable_categories
+    target_path: "schema:DefinedTerm / skos:Concept"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+  - ir_path: practices.reusable_concepts
+    target_path: "schema:DefinedTerm / skos:Concept (IRI)"
+    match: exactMatch
+    requirement: optional
+  - ir_path: practices.reusable_questions
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "CDIF 2.0 does not model reusable question banks."
