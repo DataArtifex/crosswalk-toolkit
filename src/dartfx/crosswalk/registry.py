@@ -16,6 +16,29 @@ RequirementLevel = Literal["required", "recommended", "optional"]
 
 MAPPINGS_DIR = Path(__file__).parent / "mappings"
 
+_MATCH_RANK: dict[MatchType, int] = {
+    "unmapped": 0,
+    "narrowMatch": 1,
+    "broadMatch": 2,
+    "closeMatch": 3,
+    "exactMatch": 4,
+}
+
+_REQ_RANK: dict[RequirementLevel, int] = {
+    "optional": 0,
+    "recommended": 1,
+    "required": 2,
+}
+
+
+def _parse_version_tuple(ver: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for seg in ver.strip().split("."):
+        digits = "".join(ch for ch in seg if ch.isdigit())
+        if digits:
+            parts.append(int(digits))
+    return tuple(parts)
+
 
 class IrFacetDef(BaseModel):
     """Definition of a canonical IR facet path."""
@@ -66,12 +89,31 @@ class MappingEntry(BaseModel):
     profiles: dict[str, MappingOverride] = Field(default_factory=dict)
 
     def resolve(self, spec_ref: SpecRef) -> ResolvedMapping:
-        """Resolve this mapping rule for a given version and profile."""
+        """Resolve this mapping rule for a given version and profile (supports composite profiles)."""
         resolved_ref = spec_ref.resolved()
         target_path = self.target_path
         match = self.match
         requirement = self.requirement
         loss_note = self.loss_note
+
+        if resolved_ref.version:
+            cur_v = _parse_version_tuple(resolved_ref.version)
+            if self.since_version and cur_v < _parse_version_tuple(self.since_version):
+                return ResolvedMapping(
+                    ir_path=self.ir_path,
+                    target_path=None,
+                    match="unmapped",
+                    requirement="optional",
+                    loss_note=f"Only available since version {self.since_version}.",
+                )
+            if self.until_version and cur_v > _parse_version_tuple(self.until_version):
+                return ResolvedMapping(
+                    ir_path=self.ir_path,
+                    target_path=None,
+                    match="unmapped",
+                    requirement="optional",
+                    loss_note=f"Removed after version {self.until_version}.",
+                )
 
         if resolved_ref.version and resolved_ref.version in self.version_overrides:
             ov = self.version_overrides[resolved_ref.version]
@@ -85,17 +127,35 @@ class MappingEntry(BaseModel):
                 loss_note = ov.loss_note or None
 
         if resolved_ref.profile:
-            for prof in [p.strip() for p in resolved_ref.profile.split(",") if p.strip()]:
-                if prof in self.profiles:
-                    ov = self.profiles[prof]
-                    if ov.target_path is not None:
-                        target_path = ov.target_path
-                    if ov.match is not None:
-                        match = ov.match
-                    if ov.requirement is not None:
-                        requirement = ov.requirement
-                    if ov.loss_note is not None:
-                        loss_note = ov.loss_note or None
+            profile_names = [p.strip() for p in resolved_ref.profile.split(",") if p.strip()]
+            if profile_names and any(p in self.profiles for p in profile_names):
+                best_match: MatchType | None = None
+                best_target: str | None = None
+                best_note: str | None = loss_note
+                strictest_req = requirement
+
+                for prof in profile_names:
+                    ov = self.profiles.get(prof)
+                    if ov is None:
+                        p_match, p_req, p_target, p_note = match, requirement, target_path, loss_note
+                    else:
+                        p_match = ov.match if ov.match is not None else match
+                        p_req = ov.requirement if ov.requirement is not None else requirement
+                        p_target = ov.target_path if ov.target_path is not None else target_path
+                        p_note = (ov.loss_note or None) if ov.loss_note is not None else loss_note
+
+                    if best_match is None or _MATCH_RANK[p_match] > _MATCH_RANK[best_match]:
+                        best_match = p_match
+                        best_target = p_target
+                        best_note = p_note
+                    if _REQ_RANK[p_req] > _REQ_RANK[strictest_req]:
+                        strictest_req = p_req
+
+                if best_match is not None:
+                    match = best_match
+                    target_path = best_target
+                    loss_note = best_note
+                requirement = strictest_req
 
         return ResolvedMapping(
             ir_path=self.ir_path,

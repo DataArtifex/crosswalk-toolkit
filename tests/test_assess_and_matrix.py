@@ -78,3 +78,23 @@ def test_matrix_and_sssom_exports() -> None:
     assert "subject_id\tpredicate_id\tobject_id" in sssom
     assert "skos:exactMatch" in sssom
     assert "cr:Field/equivalentProperty" in sssom
+
+
+def test_composite_profile_and_version_range_resolution() -> None:
+    from dartfx.crosswalk.registry import MappingEntry, MappingOverride
+
+    registry = MappingRegistry(load_plugins=False)
+    resolved = registry.resolve_mappings("cdif@2.0:discovery,data_description")
+    assert resolved["codelists.categories"].match == "closeMatch"
+    assert resolved["statistics.summary"].match == "closeMatch"
+    assert resolved["structure.variables"].requirement == "required"
+
+    entry = MappingEntry(
+        ir_path="structure.variables.concept_ref",
+        target_path="cr:Field/equivalentProperty",
+        match="exactMatch",
+        since_version="1.1",
+        profiles={"strict": MappingOverride(requirement="required")},
+    )
+    assert entry.resolve(SpecRef.parse("croissant@1.0")).match == "unmapped"
+    assert entry.resolve(SpecRef.parse("croissant@1.1")).match == "exactMatch"

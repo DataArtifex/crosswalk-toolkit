@@ -14,6 +14,7 @@ from dartfx.crosswalk.ir.models import (
     DescriptiveFacet,
     DistributionFile,
     DistributionsFacet,
+    ExternalResource,
     FairMetadataIR,
     IdentificationFacet,
     ProvenanceFacet,
@@ -32,6 +33,9 @@ class DcatReader(SpecReader):
         _ = options
         try:
             from rdflib import DCAT, DCTERMS, FOAF, RDF, Graph, URIRef
+            from rdflib.namespace import Namespace
+
+            VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
         except ImportError as err:
             raise ImportError(
                 "DCAT reading requires 'rdflib' / 'dartfx-dcat'. Install with: pip install 'dartfx-crosswalk[dcat]'"
@@ -78,9 +82,23 @@ class DcatReader(SpecReader):
             Agent(name=next((str(n) for n in graph.objects(p, FOAF.name)), str(p)), role="publisher")
             for p in graph.objects(ds_uri, DCTERMS.publisher)
         ]
+        contact_points: list[Agent] = []
+        for cp in graph.objects(ds_uri, DCAT.contactPoint):
+            cp_name = (
+                next((str(o) for o in graph.objects(cp, VCARD.fn)), None)
+                or next((str(o) for o in graph.objects(cp, FOAF.name)), None)
+                or str(cp)
+            )
+            cp_email = next((str(o) for o in graph.objects(cp, VCARD.hasEmail)), None) or next(
+                (str(o) for o in graph.objects(cp, FOAF.mbox)), None
+            )
+            if cp_email and cp_email.startswith("mailto:"):
+                cp_email = cp_email.removeprefix("mailto:")
+            contact_points.append(Agent(name=cp_name, email=cp_email, role="contact"))
 
         lic = next((str(o) for o in graph.objects(ds_uri, DCTERMS.license)), None)
         access_rights = next((str(o) for o in graph.objects(ds_uri, DCTERMS.accessRights)), None)
+        citation = next((str(o) for o in graph.objects(ds_uri, DCTERMS.bibliographicCitation)), None)
         dcatap_leg = [str(o) for o in graph.objects(ds_uri, URIRef("http://data.europa.eu/r5r/applicableLegislation"))]
         hvd_cats = [str(o) for o in graph.objects(ds_uri, URIRef("http://data.europa.eu/r5r/hvdCategory"))]
 
@@ -109,6 +127,14 @@ class DcatReader(SpecReader):
                 )
             )
 
+        external_resources = [
+            ExternalResource(
+                title=next((str(t) for t in graph.objects(p, DCTERMS.title)), str(p)),
+                url=str(p),
+            )
+            for p in graph.objects(ds_uri, FOAF.page)
+        ]
+
         return FairMetadataIR(
             identification=IdentificationFacet(id=ds_id, version=version, landing_page=landing),
             descriptive=DescriptiveFacet(
@@ -118,15 +144,16 @@ class DcatReader(SpecReader):
                 themes=themes,
                 languages=languages,
             ),
-            agents=AgentsFacet(creators=creators, publishers=publishers),
+            agents=AgentsFacet(creators=creators, publishers=publishers, contact_points=contact_points),
             coverage=CoverageFacet(temporal=temporal, spatial_names=spatial),
             access_and_rights=AccessAndRightsFacet(
                 license=lic,
                 access_rights=access_rights,
+                citation=citation,
                 applicable_legislation=dcatap_leg,
                 hvd_categories=hvd_cats,
             ),
-            distributions=DistributionsFacet(files=files),
+            distributions=DistributionsFacet(files=files, external_resources=external_resources),
             provenance=ProvenanceFacet(
                 source_spec="dcat",
                 source_version="3.0",

@@ -49,12 +49,21 @@ class DdiCodebookWriter(SpecWriter):
             for a in ir.agents.creators:
                 _sub(rsp, f"{{{ns}}}AuthEnty", a.name, **({"affiliation": a.affiliation} if a.affiliation else {}))
 
-        if ir.agents.publishers or ir.provenance.date_published:
+        if ir.agents.publishers or ir.agents.contact_points or ir.provenance.date_published:
             dist = _sub(cit, f"{{{ns}}}distStmt")
             for p in ir.agents.publishers:
                 _sub(dist, f"{{{ns}}}distrbtr", p.name)
+            for c in ir.agents.contact_points:
+                _sub(dist, f"{{{ns}}}contact", c.name, **({"email": c.email} if c.email else {}))
             if ir.provenance.date_published:
                 _sub(dist, f"{{{ns}}}distDate", ir.provenance.date_published, date=ir.provenance.date_published)
+
+        if ir.agents.funders or ir.provenance.date_created:
+            prod = _sub(cit, f"{{{ns}}}prodStmt")
+            for f in ir.agents.funders:
+                _sub(prod, f"{{{ns}}}fundAg", f.name)
+            if ir.provenance.date_created:
+                _sub(prod, f"{{{ns}}}prodDate", ir.provenance.date_created, date=ir.provenance.date_created)
 
         if ir.identification.version:
             ver_stmt = _sub(cit, f"{{{ns}}}verStmt")
@@ -73,7 +82,7 @@ class DdiCodebookWriter(SpecWriter):
         if ir.descriptive.abstract:
             _sub(stdy_info, f"{{{ns}}}abstract", pick_text(ir.descriptive.abstract))
 
-        if ir.coverage.temporal or ir.coverage.spatial_names or ir.coverage.universe:
+        if ir.coverage.temporal or ir.coverage.spatial_names or ir.coverage.bboxes or ir.coverage.universe:
             sum_dscr = _sub(stdy_info, f"{{{ns}}}sumDscr")
             for t in ir.coverage.temporal:
                 if t.start:
@@ -82,16 +91,32 @@ class DdiCodebookWriter(SpecWriter):
                     _sub(sum_dscr, f"{{{ns}}}timePrd", t.end, event="end", date=t.end)
             for s in ir.coverage.spatial_names:
                 _sub(sum_dscr, f"{{{ns}}}nation", s)
+            for b in ir.coverage.bboxes:
+                bbox_el = _sub(sum_dscr, f"{{{ns}}}geoBndBox")
+                _sub(bbox_el, f"{{{ns}}}westBL", str(b.west))
+                _sub(bbox_el, f"{{{ns}}}eastBL", str(b.east))
+                _sub(bbox_el, f"{{{ns}}}southBL", str(b.south))
+                _sub(bbox_el, f"{{{ns}}}northBL", str(b.north))
             if ir.coverage.universe:
                 _sub(sum_dscr, f"{{{ns}}}universe", pick_text(ir.coverage.universe))
 
-        if ir.methodology.sampling or ir.methodology.collection_mode or ir.methodology.weighting:
+        if (
+            ir.methodology.sampling
+            or ir.methodology.collection_mode
+            or ir.methodology.weighting
+            or ir.methodology.data_collector
+            or ir.methodology.cleaning_operations
+        ):
             method = _sub(stdy, f"{{{ns}}}method")
             dc = _sub(method, f"{{{ns}}}dataColl")
+            if ir.methodology.data_collector:
+                _sub(dc, f"{{{ns}}}dataCollector", ir.methodology.data_collector)
             if ir.methodology.sampling:
                 _sub(dc, f"{{{ns}}}sampProc", pick_text(ir.methodology.sampling))
             if ir.methodology.collection_mode:
                 _sub(dc, f"{{{ns}}}collMode", pick_text(ir.methodology.collection_mode))
+            if ir.methodology.cleaning_operations:
+                _sub(dc, f"{{{ns}}}cleanOps", pick_text(ir.methodology.cleaning_operations))
             if ir.methodology.weighting:
                 _sub(dc, f"{{{ns}}}weight", pick_text(ir.methodology.weighting))
 
@@ -123,7 +148,7 @@ class DdiCodebookWriter(SpecWriter):
                     q = _sub(vel, f"{{{ns}}}qstn")
                     _sub(q, f"{{{ns}}}qstnLit", pick_text(v.question_text))
                 if v.concept_ref:
-                    _sub(vel, f"{{{ns}}}concept", v.concept_label or v.concept_ref, vocabUri=v.concept_ref)
+                    _sub(vel, f"{{{ns}}}concept", v.concept_label or v.concept_ref, vocabURI=v.concept_ref)
                 if v.unit:
                     _sub(vel, f"{{{ns}}}unit", v.unit)
                 if v.stats:
@@ -140,8 +165,16 @@ class DdiCodebookWriter(SpecWriter):
                         _sub(cat, f"{{{ns}}}catValu", c.value)
                         if c.label:
                             _sub(cat, f"{{{ns}}}labl", pick_text(c.label))
+                        if c.frequency is not None:
+                            _sub(cat, f"{{{ns}}}catStat", str(c.frequency), type="freq")
                 vfmt = "numeric" if v.data_type in {"integer", "number", "float"} else "character"
                 _sub(vel, f"{{{ns}}}varFormat", type=vfmt)
+
+        for r in ir.distributions.external_resources:
+            om = _sub(root, f"{{{ns}}}otherMat", **({"URI": r.url} if r.url else {}))
+            _sub(om, f"{{{ns}}}labl", r.title)
+            if r.description:
+                _sub(om, f"{{{ns}}}txt", r.description)
 
         ET.indent(root, space="  ")
         xml_str = ET.tostring(root, encoding="unicode", xml_declaration=True)

@@ -122,6 +122,7 @@ class CroissantWriter(SpecWriter):
 
         record_sets: list[mlc.RecordSet] = []
         code_record_sets: list[mlc.RecordSet] = []
+        concept_by_fid: dict[str, list[str]] = {}
         is_multifile = len(files) > 1
 
         for f in files:
@@ -152,6 +153,7 @@ class CroissantWriter(SpecWriter):
                 if is_v11:
                     if eq_props:
                         field_kwargs["equivalentProperty"] = eq_props
+                        concept_by_fid[field_id] = eq_props
                     if var.is_array:
                         field_kwargs["is_array"] = True
                 elif var.is_array:
@@ -222,6 +224,8 @@ class CroissantWriter(SpecWriter):
         )
 
         coll_mode = pick_text(ir.methodology.collection_mode) if is_v11 else None
+        access_rights = ir.access_and_rights.access_rights if is_v11 else None
+        lineage_notes = ir.provenance.lineage_notes if (is_v11 and ir.provenance.lineage_notes) else None
         metadata = mlc.Metadata(
             ctx=context,
             id=ds_id,
@@ -240,8 +244,26 @@ class CroissantWriter(SpecWriter):
             record_sets=record_sets + code_record_sets,
             data_collection=pick_text(ir.methodology.sampling) if is_v11 else None,
             data_collection_type=[coll_mode] if coll_mode else None,
+            data_use_cases=[access_rights] if access_rights else None,
+            data_preprocessing_protocol=lineage_notes,
         )
         payload = dict(metadata.to_json())
         if is_v11:
             payload["conformsTo"] = "http://mlcommons.org/croissant/1.1"
+            if ir.coverage.temporal and "rai:dataCollectionTimeFrame" not in payload:
+                t0 = ir.coverage.temporal[0]
+                tf = "/".join(x for x in (t0.start, t0.end) if x)
+                if tf:
+                    payload["rai:dataCollectionTimeFrame"] = tf
+            if concept_by_fid:
+                for rs in payload.get("recordSet", []):
+                    for fdict in rs.get("field", []):
+                        fid = fdict.get("@id")
+                        if (
+                            isinstance(fid, str)
+                            and fid in concept_by_fid
+                            and "equivalentProperty" not in fdict
+                            and "cr:equivalentProperty" not in fdict
+                        ):
+                            fdict["equivalentProperty"] = concept_by_fid[fid]
         return payload

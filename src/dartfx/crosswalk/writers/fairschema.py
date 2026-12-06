@@ -31,10 +31,13 @@ class FairSchemaWriter(SpecWriter):
                 "Install with: pip install 'dartfx-crosswalk[fairschema]'"
             ) from err
 
+        file_id: str | None = options.get("file_id")
+        variables = [v for v in ir.structure.variables if file_id is None or v.file_id == file_id]
+
         properties: dict[str, Any] = {}
         required: list[str] = []
 
-        for v in ir.structure.variables:
+        for v in variables:
             json_type = "number" if v.data_type == "float" else v.data_type
             if json_type in {"date", "datetime"}:
                 prop: dict[str, Any] = {"type": ["string", "null"] if v.nullable else "string", "format": json_type}
@@ -95,9 +98,12 @@ class FairSchemaWriter(SpecWriter):
                     if missing:
                         prop["fair:missingValues"] = missing
 
-            properties[v.name] = prop
+            key = v.name
+            if key in properties:
+                key = f"{v.file_id}_{v.name}" if v.file_id else f"{v.name}_{len(properties)}"
+            properties[key] = prop
             if not v.nullable:
-                required.append(v.name)
+                required.append(key)
 
         links: list[dict[str, Any]] = []
         if ir.identification.landing_page:

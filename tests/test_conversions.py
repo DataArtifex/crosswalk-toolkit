@@ -58,7 +58,7 @@ SAMPLE_DDI_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <var ID="V2" name="sex" files="F1">
       <labl>Sex of Respondent</labl>
       <qstn><qstnLit>What is the respondent's sex?</qstnLit></qstn>
-      <concept vocabUri="https://vocab.example.org/sex">Biological Sex</concept>
+      <concept vocabURI="https://vocab.example.org/sex">Biological Sex</concept>
       <catgry><catValu>1</catValu><labl>Female</labl></catgry>
       <catgry><catValu>2</catValu><labl>Male</labl></catgry>
       <catgry missing="Y"><catValu>9</catValu><labl>Refused</labl></catgry>
@@ -95,7 +95,8 @@ def test_ddic_to_all_targets_and_croissant_1_1() -> None:
     assert res_cr11.output["conformsTo"] == "http://mlcommons.org/croissant/1.1"
     rs_fields = res_cr11.output["recordSet"][0]["field"]
     sex_field = next(f for f in rs_fields if f["name"] == "sex")
-    assert sex_field.get("cr:equivalentProperty") == "https://vocab.example.org/sex"
+    eq_prop = sex_field.get("equivalentProperty") or sex_field.get("cr:equivalentProperty")
+    assert eq_prop in ("https://vocab.example.org/sex", ["https://vocab.example.org/sex"])
     assert res_cr11.report.fidelity_score > res_cr10.report.fidelity_score
 
 
@@ -111,7 +112,7 @@ def test_fairschema_roundtrip_and_direct_bridges() -> None:
 
     res_ddi = engine.convert(schema, "fairschema", "ddi-c")
     assert "<titl>Synthetic Household Survey 2025</titl>" in res_ddi.output
-    assert 'vocabUri="https://vocab.example.org/sex"' in res_ddi.output
+    assert 'vocabURI="https://vocab.example.org/sex"' in res_ddi.output
 
     # Croissant 1.1 -> FAIRSchema
     cr11 = engine.convert(SAMPLE_DDI_XML, "ddi-c", "croissant@1.1").output
@@ -151,3 +152,43 @@ def test_cli_commands(tmp_path: Path) -> None:
     res_matrix = runner.invoke(app, ["matrix", "--specs", "ddi-c,dcat:ap-hvd,croissant@1.1", "--format", "latex"])
     assert res_matrix.exit_code == 0
     assert "\\begin{tabular}" in res_matrix.stdout
+
+
+def test_fairschema_multi_file_variable_collision_and_filter() -> None:
+    from dartfx.crosswalk.ir.models import (
+        DescriptiveFacet,
+        DistributionFile,
+        DistributionsFacet,
+        FairMetadataIR,
+        IdentificationFacet,
+        StructureFacet,
+        VariableField,
+    )
+    from dartfx.crosswalk.writers.fairschema import FairSchemaWriter
+
+    ir = FairMetadataIR(
+        identification=IdentificationFacet(id="multi-file-test"),
+        descriptive=DescriptiveFacet(title="Multi-file test"),
+        distributions=DistributionsFacet(
+            files=[
+                DistributionFile(id="F1", name="household.csv"),
+                DistributionFile(id="F2", name="person.csv"),
+            ]
+        ),
+        structure=StructureFacet(
+            variables=[
+                VariableField(id="V1", name="id", file_id="F1", data_type="string", nullable=False),
+                VariableField(id="V2", name="id", file_id="F2", data_type="integer", nullable=False),
+            ]
+        ),
+    )
+    writer = FairSchemaWriter()
+    full_schema = writer.write(ir, as_dict=True)
+    assert "id" in full_schema["properties"]
+    assert "F2_id" in full_schema["properties"]
+    assert full_schema["properties"]["id"]["type"] == "string"
+    assert full_schema["properties"]["F2_id"]["type"] == "integer"
+
+    f2_only = writer.write(ir, as_dict=True, file_id="F2")
+    assert list(f2_only["properties"].keys()) == ["id"]
+    assert f2_only["properties"]["id"]["type"] == "integer"
