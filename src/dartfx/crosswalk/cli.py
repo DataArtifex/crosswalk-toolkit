@@ -160,7 +160,7 @@ def _build_matrix_table(mat: Any) -> Table:
     table = Table(title="Cross-Specification Compatibility Matrix")
     table.add_column("Source → Target", style="cyan", no_wrap=True)
     for spec in mat.specs:
-        table.add_column(spec, justify="right", no_wrap=True)
+        table.add_column(spec, justify="right", min_width=4)
 
     for src in mat.specs:
         row: list[str] = [src]
