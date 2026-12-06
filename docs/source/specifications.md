@@ -18,14 +18,14 @@
 - **Profiles**: `us` (DCAT-US 3.0), `w3c`, `ap` (DCAT-AP), `ap-hvd` (DCAT-AP High-Value Datasets)
 - **Direction**: Read / Write (`DcatReader`, `DcatWriter`)
 - **Extra**: `dartfx-crosswalk[dcat]`
-- **Highlights**: Reads and writes `rdflib.Graph` (Turtle / JSON-LD), including `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`, temporal/spatial coverage, and EU HVD properties (`applicableLegislation`, `hvdCategory`). Also exports `DdiCodebookDcatConverter` and `codebook_to_dcat_graph` publicly for catalog integrations.
+- **Highlights**: Reads and writes `rdflib.Graph` (Turtle / JSON-LD), including `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`, temporal/spatial coverage, and EU HVD properties (`applicableLegislation`, `hvdCategory`). Supports `dataset_uri` in `DcatReader` to select a specific dataset from a multi-dataset catalog graph, and exports `DdiCodebookDcatConverter` and `codebook_to_dcat_graph` publicly.
 
 ### CDIF 2.0 (`cdif`)
 - **Versions**: `2.0`
 - **Profiles**: `discovery`, `data_description`, `complete` (supports composite profiles such as `cdif@2.0:discovery,data_description`)
 - **Direction**: Read / Write (`CdifReader`, `CdifWriter`)
 - **Extra**: `dartfx-crosswalk[cdif]`
-- **Highlights**: Outputs framed JSON-LD or `rdflib.Graph` (`format="json-ld"` or `"turtle"`). Also exports `DdiCodebookCdifConverter` publicly.
+- **Highlights**: Outputs CDIF Pydantic models by default or serialized RDF/JSON-LD strings when `format` is set (`"json-ld"`, `"turtle"`, etc.). Also exports `DdiCodebookCdifConverter` publicly.
 
 ### MLCommons Croissant (`croissant`)
 - **Versions**: `1.0`, `1.1` (default `1.1`)

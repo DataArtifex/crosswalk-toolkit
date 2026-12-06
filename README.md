@@ -30,12 +30,12 @@ It provides:
 
 | Spec ID | Specification | Versions | Profiles | Direction |
 | :--- | :--- | :--- | :--- | :--- |
-| `ddi-c` | DDI-Codebook | `1.2.2`, `2.5`, `2.6` | — | Read / Write |
+| `ddi-c` | DDI-Codebook | `1.2.2`, `2.5`, `2.6` *(default)* | — | Read / Write |
 | `ddi-l` | DDI-Lifecycle | `3.3`, `4.0` | — | Direct bridge (`ddi-c`, `fairschema`) |
 | `ddi-cdi` | DDI-CDI | `1.0` | — | Direct bridge (`ddi-c`, `fairschema`) |
 | `dcat` | W3C DCAT-3 | `3.0` | `us`, `w3c`, `ap`, `ap-hvd` | Read / Write |
 | `cdif` | CDIF 2.0 | `2.0` | `discovery`, `data_description`, `complete` | Read / Write |
-| `croissant` | MLCommons Croissant | `1.0`, `1.1` | — | Read / Write |
+| `croissant` | MLCommons Croissant | `1.0`, `1.1` *(default)* | — | Read / Write |
 | `fairschema` | FAIR Data JSON Schema | `1.0` | — | Read / Write |
 | `socrata` *(plugin)* | Socrata SODA / View API | `2.1` | — | Read (via `dartfx-socrata`) |
 
@@ -65,22 +65,23 @@ uv sync --all-groups --all-extras
 ### Python API
 
 ```python
-from dartfx.crosswalk import CrosswalkEngine
+from dartfx.crosswalk import CrosswalkEngine, detect_spec
 
 engine = CrosswalkEngine()
 
-# 1. Convert DDI-Codebook XML -> Croissant 1.1 with loss/gap diagnostics
-result = engine.convert("study.xml", source_spec="ddi-c@2.5", target_spec="croissant@1.1")
+# 1. Auto-detect format and convert DDI-Codebook XML -> Croissant 1.1
+detected = detect_spec("study.xml")  # e.g. SpecRef(spec='ddi-c', version='2.5')
+result = engine.convert("study.xml", target_spec="croissant@1.1")
 croissant_jsonld = result.output
 print(result.report.to_markdown())
 
 # 2. Assess instance-level compatibility against DCAT-AP HVD
-gap_report = engine.assess_instance("study.xml", source_spec="ddi-c", target_spec="dcat:ap-hvd")
+gap_report = engine.assess_instance("study.xml", target_spec="dcat:ap-hvd")
 print("Missing required:", [d.ir_path for d in gap_report.missing_required])
 
 # 3. Generate a pairwise compatibility matrix (Markdown, CSV, JSON, LaTeX, or SSSOM)
 matrix = engine.generate_matrix(
-    ["ddi-c@2.5", "dcat:ap-hvd", "cdif:complete", "croissant@1.0", "croissant@1.1", "fairschema"]
+    ["ddi-c@2.6", "dcat:ap-hvd", "cdif:complete", "croissant@1.0", "croissant@1.1", "fairschema"]
 )
 print(matrix.to_markdown())
 ```

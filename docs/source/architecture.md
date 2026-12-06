@@ -9,7 +9,7 @@
 | `identification` | `id`, `identifiers`, `doi`, `urn`, `version`, `landing_page` |
 | `descriptive` | `title`, `subtitle`, `abstract`, `keywords`, `themes`, `languages` |
 | `agents` | `creators`, `contributors`, `publishers`, `contact_points`, `funders` |
-| `coverage` | `temporal`, `spatial_names`, `bounding_boxes`, `universe`, `unit_of_analysis` |
+| `coverage` | `temporal`, `spatial_names`, `bboxes`, `universe`, `unit_of_analysis` |
 | `access_and_rights` | `license`, `license_name`, `access_rights`, `citation`, `applicable_legislation`, `hvd_categories` |
 | `methodology` | `sampling`, `collection_mode`, `collectors`, `cleaning_operations`, `weighting` |
 | `distributions` | `files`, `external_resources` |
@@ -51,6 +51,6 @@ Each specification ships a declarative YAML mapping file under `src/dartfx/cross
 
 When `engine.convert(source, source_spec, target_spec)` is called:
 
-1. If a `DirectBridge` is registered for `(source_spec.spec, target_spec.spec)` (and `force_ir=False`), the engine runs the direct converter (`strategy="direct"`).
+1. If a `DirectBridge` is registered for `(source_spec.spec, target_spec.spec)` (and `strategy="auto"` or `"direct"`), the engine runs the direct converter (`strategy="direct"`).
 2. Otherwise, it runs the hub-and-spoke pipeline: `SpecReader.read()` -> `FairMetadataIR` -> `SpecWriter.write()` (`strategy="ir"`).
 3. In both cases, the engine attaches a `CrosswalkReport` computed from the declarative registry.
