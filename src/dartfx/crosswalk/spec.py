@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 DEFAULT_SPEC_VERSIONS: dict[str, str] = {
     "ddi-c": "2.6",
-    "ddi-l": "3.3",
+    "ddi-l": "4.0",
     "ddi-cdi": "1.0",
     "dcat": "3.0",
     "cdif": "2.0",

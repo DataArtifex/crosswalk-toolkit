@@ -186,6 +186,10 @@ def _build_matrix_table(mat: Any) -> Table:
 @app.command("matrix")
 def matrix_cmd(
     specs: Annotated[str | None, typer.Option("--specs", help="Comma-separated spec refs")] = None,
+    all_versions: Annotated[
+        bool,
+        typer.Option("--all", help="Include all declared versions of every registered specification"),
+    ] = False,
     fmt: Annotated[
         Literal["table", "markdown", "csv", "latex", "json", "sssom"],
         typer.Option("--format", "-f", help="Matrix export format (default: console table)"),
@@ -197,9 +201,16 @@ def matrix_cmd(
     spec_list: list[str] | None = [s.strip() for s in specs.split(",") if s.strip()] if specs else None
 
     if fmt == "sssom":
+        if spec_list is None and all_versions:
+            spec_list = [
+                f"{d.spec}@{ver}"
+                for d in engine.registry.list_specs()
+                for ver in (d.versions or [SpecRef.parse(d.spec).resolved().version or ""])
+                if ver
+            ]
         rendered = engine.assessor.export_sssom_tsv(spec_list)  # type: ignore[arg-type]
     else:
-        mat = engine.generate_matrix(spec_list)  # type: ignore[arg-type]
+        mat = engine.generate_matrix(spec_list, include_all_versions=all_versions)  # type: ignore[arg-type]
         if fmt == "table":
             table = _build_matrix_table(mat)
             if output:

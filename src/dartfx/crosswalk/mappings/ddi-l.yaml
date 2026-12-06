@@ -1,7 +1,7 @@
 spec: ddi-l
 label: DDI-Lifecycle
 versions: ["3.3", "4.0"]
-default_version: "3.3"
+default_version: "4.0"
 profiles: {}
 mappings:
   - ir_path: identification.id

@@ -47,9 +47,9 @@ class DdiCodebookToLifecycleBridge(DirectBridge):
             agency=str(options.get("agency") or "org.example"),
             version=str(options.get("resource_version") or "1.0.0"),
         )
-        if (version or "3.3").startswith("4"):
-            return converter.to_ddi4()
-        return converter.to_ddi33_xml()
+        if (version or "4.0").startswith("3"):
+            return converter.to_ddi33_xml()
+        return converter.to_ddi4()
 
 
 class DdiCodebookToCdiBridge(DirectBridge):
@@ -130,7 +130,7 @@ class FairSchemaToDdiLifecycleBridge(DirectBridge):
         else:
             raise TypeError(f"Unsupported FAIRSchema source type: {type(source).__name__}")
 
-        ddi_ver = DdiLifecycleVersion.DDI_4_0 if (version or "").startswith("4") else DdiLifecycleVersion.DDI_3_3
+        ddi_ver = DdiLifecycleVersion.DDI_3_3 if (version or "4.0").startswith("3") else DdiLifecycleVersion.DDI_4_0
         export_opts = ExportOptions(
             flavor=ExportFlavor.DDI_LIFECYCLE,
             agency=options.get("agency"),

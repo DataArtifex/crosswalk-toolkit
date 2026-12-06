@@ -31,7 +31,7 @@ It provides:
 | Spec ID | Specification | Versions | Profiles | Direction |
 | :--- | :--- | :--- | :--- | :--- |
 | `ddi-c` | DDI-Codebook | `1.2.2`, `2.5`, `2.6` *(default)* | — | Read / Write |
-| `ddi-l` | DDI-Lifecycle | `3.3`, `4.0` | — | Direct bridge (`ddi-c`, `fairschema`) |
+| `ddi-l` | DDI-Lifecycle | `3.3`, `4.0` *(default)* | — | Direct bridge (`ddi-c`, `fairschema`) |
 | `ddi-cdi` | DDI-CDI | `1.0` | — | Direct bridge (`ddi-c`, `fairschema`) |
 | `dcat` | W3C DCAT-3 | `3.0` | `us`, `w3c`, `ap`, `ap-hvd` | Read / Write |
 | `cdif` | CDIF 2.0 | `2.0` | `discovery`, `data_description`, `complete` | Read / Write |

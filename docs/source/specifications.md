@@ -9,7 +9,7 @@
 - **Highlights**: Supports single- and multi-file studies, multilingual text, `<concept vocabURI="...">`, code lists with missing-value flags and category frequencies, summary statistics, bounding boxes, funding agencies, data collectors, cleaning operations, and external resources (`otherMat`).
 
 ### DDI-Lifecycle (`ddi-l`) & DDI-CDI (`ddi-cdi`)
-- **Versions**: `ddi-l` (`3.3`, `4.0`), `ddi-cdi` (`1.0`)
+- **Versions**: `ddi-l` (`3.3`, `4.0` — default `4.0`), `ddi-cdi` (`1.0`)
 - **Direction**: Direct bridges from `ddi-c` (`DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`) and `fairschema` (`FairSchemaToDdiLifecycleBridge`, `FairSchemaToDdiCdiBridge`).
 - **Extra**: `dartfx-crosswalk[ddi]` (and `dartfx-crosswalk[fairschema,ddi]` for FAIRSchema bridges).
 

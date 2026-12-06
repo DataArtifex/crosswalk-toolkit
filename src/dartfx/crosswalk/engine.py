@@ -219,9 +219,23 @@ class CrosswalkEngine:
         ir = self.read(source, source_spec)
         return self.assessor.assess_instance(ir, target_spec)
 
-    def generate_matrix(self, specs: list[str | SpecRef] | None = None) -> CompatibilityMatrix:
-        """Generate a pairwise compatibility matrix across ``specs`` (or all built-in specs)."""
-        target_specs: list[SpecRef | str] = (
-            list(specs) if specs else [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
-        )
+    def generate_matrix(
+        self,
+        specs: list[str | SpecRef] | None = None,
+        *,
+        include_all_versions: bool = False,
+    ) -> CompatibilityMatrix:
+        """Generate a pairwise compatibility matrix across ``specs`` (or all registered specs)."""
+        if specs:
+            target_specs: list[SpecRef | str] = list(specs)
+        elif include_all_versions:
+            target_specs = []
+            for d in self.registry.list_specs():
+                if d.versions:
+                    for ver in d.versions:
+                        target_specs.append(SpecRef(spec=d.spec, version=ver))
+                else:
+                    target_specs.append(SpecRef.parse(d.spec).resolved())
+        else:
+            target_specs = [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
         return self.assessor.build_matrix(target_specs)

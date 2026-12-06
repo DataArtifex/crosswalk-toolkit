@@ -219,3 +219,10 @@ def test_cli_cdif_turtle_and_clean_errors(tmp_path: Path) -> None:
     res_csv = runner.invoke(app, ["matrix", "--specs", "ddi-c@2.6,dcat:ap-hvd", "--format", "csv"])
     assert res_csv.exit_code == 0
     assert "Source \\ Target" in res_csv.stdout
+
+    res_all = runner.invoke(app, ["matrix", "--all", "--format", "csv"])
+    assert res_all.exit_code == 0
+    assert "ddi-l@3.3" in res_all.stdout
+    assert "ddi-l@4.0" in res_all.stdout
+    assert "croissant@1.0" in res_all.stdout
+    assert "croissant@1.1" in res_all.stdout

@@ -11,7 +11,7 @@
 
 ## Key Modules
 
-- `spec.py`: `SpecRef` parser (`spec[@version][:profile]`), alias resolution, and default versions (`ddi-c@2.6`, `croissant@1.1`, `dcat@3.0`, `cdif@2.0`, `fairschema@1.0`, `ddi-l@3.3`, `ddi-cdi@1.0`).
+- `spec.py`: `SpecRef` parser (`spec[@version][:profile]`), alias resolution, and default versions (`ddi-c@2.6`, `ddi-l@4.0`, `croissant@1.1`, `dcat@3.0`, `cdif@2.0`, `fairschema@1.0`, `ddi-cdi@1.0`).
 - `sniff.py`: `detect_spec()` heuristic specification, version, and profile sniffer for files, strings, dicts, and Python models (`codeBookType`, `DatasetSchema`, `SocrataDataset`, `rdflib.Graph`).
 - `ir/models.py`: 10-facet `FairMetadataIR` Pydantic v2 superset model (`identification`, `descriptive`, `agents`, `coverage`, `access_and_rights`, `distributions`, `structure`, `codelists`, `methodology`, `provenance`), `populated_paths()`, and `allocate_variables_per_file()` water-filling budgeting.
 - `mappings/*.yaml` & `registry.py`: Declarative SKOS-aligned mapping rules (`exactMatch`, `closeMatch`, `broadMatch`, `narrowMatch`, `unmapped`) with `since_version` / `until_version`, `version_overrides`, and composite `profiles` resolution.

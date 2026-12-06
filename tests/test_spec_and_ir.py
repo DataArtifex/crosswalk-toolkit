@@ -29,6 +29,9 @@ def test_specref_parse_and_resolve() -> None:
     assert ref3.spec == "croissant"
     assert ref3.resolved().version == "1.1"
 
+    ref4 = SpecRef.parse("ddi-l")
+    assert ref4.resolved().version == "4.0"
+
 
 def test_ir_populated_paths_and_i18n() -> None:
     ir = FairMetadataIR(
