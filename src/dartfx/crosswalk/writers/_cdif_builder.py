@@ -594,12 +594,17 @@ class DdiCodebookCdifConverter:
             else None
         )
 
+        v_unit = _attr(var, "unit")
+        v_concept = _attr(var, "concept_ref")
+        var_uri = str(v_id) if str(v_id).startswith(("http://", "https://", "urn:")) else f"{landing_page}#var-{v_id}"
         return typed_model(
             CdifInstanceVariable(
-                id=f"{landing_page}#var-{v_id}",
+                id=var_uri,
                 name=v_label or v_name,
                 alternate_name=v_name if v_label and v_label != v_name else None,
                 description=v_desc,
+                unit_text=str(v_unit) if v_unit else None,
+                property_id=[str(v_concept)] if v_concept else None,
                 physical_data_type=[phys],
                 function="weight" if _attr(var, "is_weight") else None,
                 min_value=min_val,

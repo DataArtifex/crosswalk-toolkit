@@ -176,7 +176,11 @@ class FairSchemaReader(SpecReader):
                 w, s, e, n = sc["bbox"]
                 bboxes.append(BoundingBox(west=float(w), south=float(s), east=float(e), north=float(n)))
         elif isinstance(sc, str):
-            spatial_names.append(sc)
+            spatial_names.extend([p.strip() for p in sc.split(",") if p.strip()])
+        raw_bbox = raw.get("fair:spatialBoundingBox")
+        if isinstance(raw_bbox, list) and len(raw_bbox) == 4 and not bboxes:
+            w, s, e, n = raw_bbox
+            bboxes.append(BoundingBox(west=float(w), south=float(s), east=float(e), north=float(n)))
 
         defs: dict[str, Any] = raw.get("$defs") if isinstance(raw.get("$defs"), dict) else {}
 

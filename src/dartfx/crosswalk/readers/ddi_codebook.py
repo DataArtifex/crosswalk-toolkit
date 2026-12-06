@@ -186,6 +186,29 @@ class DdiCodebookReader(SpecReader):
             for r in meta.external_resources
             if r.title
         ]
+        if not ext_resources:
+            for om in getattr(cb, "otherMat", None) or []:
+                labl_items = getattr(om, "labl", None) or []
+                om_title = None
+                if labl_items:
+                    first_l = labl_items[0] if isinstance(labl_items, list) else labl_items
+                    om_title = getattr(first_l, "content", None) or getattr(first_l, "value", None)
+                om_uri = getattr(om, "URI", None) or getattr(om, "uri", None)
+                om_type = getattr(om, "type", None) or getattr(om, "type_", None)
+                txt_items = getattr(om, "txt", None) or []
+                om_desc = None
+                if txt_items:
+                    first_t = txt_items[0] if isinstance(txt_items, list) else txt_items
+                    om_desc = getattr(first_t, "content", None) or getattr(first_t, "value", None)
+                if om_title or om_uri:
+                    ext_resources.append(
+                        ExternalResource(
+                            title=str(om_title or om_uri),
+                            resource_type=str(om_type) if om_type else None,
+                            url=str(om_uri) if om_uri else None,
+                            description=str(om_desc) if om_desc else None,
+                        )
+                    )
 
         codelists: dict[str, CodeList] = {}
         variables: list[VariableField] = []
@@ -265,6 +288,28 @@ class DdiCodebookReader(SpecReader):
             )
 
         alt_titles = [meta.alternate_title] if meta.alternate_title else []
+        raw_access_cond = _first_str(meta.access_conditions)
+        inferred_license = meta.license_url or meta.license
+        if not inferred_license and raw_access_cond and raw_access_cond.startswith(("http://", "https://")):
+            inferred_license = raw_access_cond
+
+        cleaning_ops = _first_str(getattr(meta, "cleaning_operations", None))
+        if not cleaning_ops:
+            for sd in getattr(cb, "stdyDscr", None) or []:
+                for meth in getattr(sd, "method", None) or []:
+                    for dc in getattr(meth, "dataColl", None) or []:
+                        for co in getattr(dc, "cleanOps", None) or []:
+                            txt = getattr(co, "content", None) or getattr(co, "value", None)
+                            if txt and str(txt).strip():
+                                cleaning_ops = str(txt).strip()
+                                break
+                        if cleaning_ops:
+                            break
+                    if cleaning_ops:
+                        break
+                if cleaning_ops:
+                    break
+
         return FairMetadataIR(
             identification=IdentificationFacet(
                 id=meta.id or "dataset",
@@ -296,10 +341,10 @@ class DdiCodebookReader(SpecReader):
                 unit_of_analysis=_first_str(meta.analysis_units),
             ),
             access_and_rights=AccessAndRightsFacet(
-                license=meta.license_url or meta.license,
+                license=inferred_license,
                 license_name=meta.license,
                 access_rights=_first_str(meta.restrictions) or meta.data_access_type,
-                access_conditions=_first_str(meta.access_conditions),
+                access_conditions=raw_access_cond,
                 citation=meta.citation,
             ),
             distributions=DistributionsFacet(files=files, external_resources=ext_resources),
@@ -310,6 +355,7 @@ class DdiCodebookReader(SpecReader):
                 collection_mode=_first_str(meta.collection_mode),
                 weighting=_first_str(meta.weighting),
                 data_collector=meta.data_collectors[0].name if meta.data_collectors else None,
+                cleaning_operations=cleaning_ops,
             ),
             provenance=ProvenanceFacet(
                 source_spec="ddi-c",

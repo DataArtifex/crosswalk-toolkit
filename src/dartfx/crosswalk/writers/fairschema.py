@@ -162,14 +162,11 @@ class FairSchemaWriter(SpecWriter):
                 "end": ir.coverage.temporal[0].end,
                 "description": ir.coverage.temporal[0].description,
             }
-        if ir.coverage.spatial_names or ir.coverage.bboxes:
-            sc: dict[str, Any] = {}
-            if ir.coverage.spatial_names:
-                sc["name"] = ", ".join(ir.coverage.spatial_names)
-            if ir.coverage.bboxes:
-                b = ir.coverage.bboxes[0]
-                sc["bbox"] = [b.west, b.south, b.east, b.north]
-            payload["fair:spatialCoverage"] = sc
+        if ir.coverage.spatial_names:
+            payload["fair:spatialCoverage"] = ", ".join(ir.coverage.spatial_names)
+        if ir.coverage.bboxes:
+            b = ir.coverage.bboxes[0]
+            payload["fair:spatialBoundingBox"] = [b.west, b.south, b.east, b.north]
         if ir.structure.relations:
             payload["fair:datasetRelations"] = [
                 {

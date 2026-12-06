@@ -98,7 +98,8 @@ class CroissantWriter(SpecWriter):
         file_objects: list[mlc.FileObject] = []
         file_id_to_obj_id: dict[str, str] = {}
         for f in files:
-            obj_id = sanitize_croissant_id(f"file_{f.id}_{f.name}")
+            raw_obj_id = f.id if f.id.startswith("file_") else f"file_{f.id}_{f.name}"
+            obj_id = sanitize_croissant_id(raw_obj_id)
             content_url = f.download_url or ir.identification.landing_page or f"urn:file:{f.id}"
             enc_fmt = infer_encoding_format(f.name, f.media_type)
             file_objects.append(

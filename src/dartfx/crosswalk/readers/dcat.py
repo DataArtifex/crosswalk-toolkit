@@ -90,6 +90,7 @@ class DcatReader(SpecReader):
         publishers = [
             Agent(name=next((str(n) for n in graph.objects(p, FOAF.name)), str(p)), role="publisher")
             for p in graph.objects(ds_uri, DCTERMS.publisher)
+            if (p, RDF.type, DCAT.Catalog) not in graph
         ]
         contact_points: list[Agent] = []
         for cp in graph.objects(ds_uri, DCAT.contactPoint):
@@ -126,6 +127,8 @@ class DcatReader(SpecReader):
             dl = next((str(o) for o in graph.objects(dist, DCAT.downloadURL)), None)
             acc = next((str(o) for o in graph.objects(dist, DCAT.accessURL)), None)
             mt = next((str(o) for o in graph.objects(dist, DCAT.mediaType)), None)
+            if mt and mt.startswith("http://www.iana.org/assignments/media-types/"):
+                mt = mt.removeprefix("http://www.iana.org/assignments/media-types/")
             files.append(
                 DistributionFile(
                     id=f"F{idx + 1}",

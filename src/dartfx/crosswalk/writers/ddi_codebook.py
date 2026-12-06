@@ -159,6 +159,12 @@ class DdiCodebookWriter(SpecWriter):
                         _sub(vel, f"{{{ns}}}sumStat", str(v.stats.max_val), type="max")
                     if v.stats.mean is not None:
                         _sub(vel, f"{{{ns}}}sumStat", str(v.stats.mean), type="mean")
+                    if v.stats.stdev is not None:
+                        _sub(vel, f"{{{ns}}}sumStat", str(v.stats.stdev), type="stdev")
+                    if v.stats.valid_count is not None:
+                        _sub(vel, f"{{{ns}}}sumStat", str(v.stats.valid_count), type="vald")
+                    if v.stats.missing_count is not None:
+                        _sub(vel, f"{{{ns}}}sumStat", str(v.stats.missing_count), type="invd")
                 if v.codelist_id and v.codelist_id in ir.codelists:
                     for c in ir.codelists[v.codelist_id].categories:
                         c_attrib = {"missing": "Y"} if c.is_missing else {}
@@ -172,7 +178,12 @@ class DdiCodebookWriter(SpecWriter):
                 _sub(vel, f"{{{ns}}}varFormat", type=vfmt)
 
         for r in ir.distributions.external_resources:
-            om = _sub(root, f"{{{ns}}}otherMat", **({"URI": r.url} if r.url else {}))
+            om_attrs: dict[str, str] = {}
+            if r.url:
+                om_attrs["URI"] = r.url
+            if r.resource_type:
+                om_attrs["type"] = r.resource_type
+            om = _sub(root, f"{{{ns}}}otherMat", **om_attrs)
             _sub(om, f"{{{ns}}}labl", r.title)
             if r.description:
                 _sub(om, f"{{{ns}}}txt", r.description)

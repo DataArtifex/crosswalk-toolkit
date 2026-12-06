@@ -82,20 +82,42 @@ class DcatWriter(SpecWriter):
             catalog_title=options.get("catalog_title"),
         )
 
-        # Attach HVD fields when present in IR and profile is ap / ap-hvd
-        if (profile or "").lower() in {"ap", "ap-hvd"} and (
-            ir.access_and_rights.applicable_legislation or ir.access_and_rights.hvd_categories
-        ):
-            from rdflib import DCAT, RDF, Literal, URIRef
+        # Attach citation, contact points, external docs, & HVD fields directly on the Dataset node
+        from rdflib import DCAT, DCTERMS, FOAF, RDF, BNode, Literal, Namespace, URIRef
 
-            def _uri_or_literal(val: str) -> URIRef | Literal:
-                cleaned = val.strip()
-                if cleaned.startswith(("http://", "https://", "urn:")):
-                    return URIRef(cleaned)
-                return Literal(cleaned)
+        vcard = Namespace("http://www.w3.org/2006/vcard/ns#")
+        ds_uri = next(graph.subjects(RDF.type, DCAT.Dataset), None)
+        if ds_uri is not None:
+            cit_str = pick_text(ir.access_and_rights.citation)
+            if cit_str and not any(graph.objects(ds_uri, DCTERMS.bibliographicCitation)):
+                graph.add((ds_uri, DCTERMS.bibliographicCitation, Literal(cit_str)))
 
-            ds_uri = next(graph.subjects(RDF.type, DCAT.Dataset), None)
-            if ds_uri is not None:
+            if ir.agents.contact_points and not any(graph.objects(ds_uri, DCAT.contactPoint)):
+                for cp in ir.agents.contact_points:
+                    cp_node = BNode()
+                    graph.add((ds_uri, DCAT.contactPoint, cp_node))
+                    graph.add((cp_node, RDF.type, vcard.Kind))
+                    if cp.name:
+                        graph.add((cp_node, vcard.fn, Literal(cp.name)))
+                    if cp.email:
+                        email_uri = cp.email if cp.email.startswith("mailto:") else f"mailto:{cp.email}"
+                        graph.add((cp_node, vcard.hasEmail, URIRef(email_uri)))
+
+            if ir.distributions.external_resources and not any(graph.objects(ds_uri, FOAF.page)):
+                for res in ir.distributions.external_resources:
+                    if res.url:
+                        graph.add((ds_uri, FOAF.page, URIRef(res.url)))
+
+            if (profile or "").lower() in {"ap", "ap-hvd"} and (
+                ir.access_and_rights.applicable_legislation or ir.access_and_rights.hvd_categories
+            ):
+
+                def _uri_or_literal(val: str) -> URIRef | Literal:
+                    cleaned = val.strip()
+                    if cleaned.startswith(("http://", "https://", "urn:")):
+                        return URIRef(cleaned)
+                    return Literal(cleaned)
+
                 for leg in ir.access_and_rights.applicable_legislation:
                     graph.add((ds_uri, URIRef("http://data.europa.eu/r5r/applicableLegislation"), _uri_or_literal(leg)))
                 for cat in ir.access_and_rights.hvd_categories:

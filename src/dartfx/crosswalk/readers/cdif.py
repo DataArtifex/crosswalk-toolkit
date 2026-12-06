@@ -78,12 +78,20 @@ class CdifReader(SpecReader):
         for idx, d in enumerate(_as_list(_g("distribution"))):
             if not isinstance(d, dict):
                 continue
+            raw_enc = d.get("schema:encodingFormat") or d.get("encodingFormat")
+            media_type = (
+                str(raw_enc[0]) if isinstance(raw_enc, list) and raw_enc else (str(raw_enc) if raw_enc else None)
+            )
+            raw_url = d.get("schema:contentUrl") or d.get("contentUrl")
+            download_url = (
+                str(raw_url[0]) if isinstance(raw_url, list) and raw_url else (str(raw_url) if raw_url else None)
+            )
             files.append(
                 DistributionFile(
                     id=str(d.get("@id") or f"F{idx + 1}"),
                     name=str(d.get("schema:name") or d.get("name") or f"file_{idx + 1}"),
-                    download_url=d.get("schema:contentUrl") or d.get("contentUrl"),
-                    media_type=d.get("schema:encodingFormat") or d.get("encodingFormat"),
+                    download_url=download_url,
+                    media_type=media_type,
                 )
             )
 
@@ -91,14 +99,27 @@ class CdifReader(SpecReader):
         for idx, v in enumerate(_as_list(_g("variableMeasured"))):
             if not isinstance(v, dict):
                 continue
-            v_name = str(v.get("schema:name") or v.get("name") or f"var_{idx + 1}")
+            raw_name = v.get("schema:name") or v.get("name")
+            raw_alt = v.get("schema:alternateName") or v.get("alternateName")
+            alt_name = str(raw_alt[0]) if isinstance(raw_alt, list) and raw_alt else (str(raw_alt) if raw_alt else None)
+            if alt_name:
+                v_name = alt_name
+                v_label = str(raw_name) if raw_name else None
+            else:
+                v_name = str(raw_name or f"var_{idx + 1}")
+                v_label = None
+            raw_unit = v.get("schema:unitText") or v.get("unitText")
+            unit_val = (
+                str(raw_unit[0]) if isinstance(raw_unit, list) and raw_unit else (str(raw_unit) if raw_unit else None)
+            )
             variables.append(
                 VariableField(
                     id=str(v.get("@id") or v_name),
                     name=v_name,
+                    label=v_label,
                     description=v.get("schema:description") or v.get("description"),
                     file_id=files[0].id if files else "F1",
-                    unit=v.get("schema:unitText") or v.get("unitText"),
+                    unit=unit_val,
                     concept_ref=(
                         v.get("schema:propertyID")[0]
                         if isinstance(v.get("schema:propertyID"), list) and v.get("schema:propertyID")
@@ -107,7 +128,37 @@ class CdifReader(SpecReader):
                 )
             )
 
-        lic = _g("license")
+        raw_lic = _g("license")
+        lic_val: str | None = None
+        if isinstance(raw_lic, list) and raw_lic:
+            first_lic = raw_lic[0]
+            if isinstance(first_lic, dict):
+                lic_val = (
+                    str(
+                        first_lic.get("schema:url")
+                        or first_lic.get("url")
+                        or first_lic.get("schema:name")
+                        or first_lic.get("name")
+                        or ""
+                    )
+                    or None
+                )
+            else:
+                lic_val = str(first_lic)
+        elif isinstance(raw_lic, dict):
+            lic_val = (
+                str(
+                    raw_lic.get("schema:url")
+                    or raw_lic.get("url")
+                    or raw_lic.get("schema:name")
+                    or raw_lic.get("name")
+                    or ""
+                )
+                or None
+            )
+        elif raw_lic:
+            lic_val = str(raw_lic)
+
         return FairMetadataIR(
             identification=IdentificationFacet(
                 id=ds_id,
@@ -123,7 +174,7 @@ class CdifReader(SpecReader):
                 creators=_agents(_g("creator"), "creator"),
                 publishers=_agents(_g("publisher"), "publisher"),
             ),
-            access_and_rights=AccessAndRightsFacet(license=str(lic) if lic else None),
+            access_and_rights=AccessAndRightsFacet(license=lic_val),
             distributions=DistributionsFacet(files=files),
             structure=StructureFacet(variables=variables),
             provenance=ProvenanceFacet(
