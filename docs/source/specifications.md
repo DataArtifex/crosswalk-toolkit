@@ -3,7 +3,7 @@
 ## Built-in Specifications
 
 ### DDI-Codebook (`ddi-c`)
-- **Versions**: `1.2.2`, `2.5`, `2.6` (default `2.5`)
+- **Versions**: `1.2.2`, `2.5`, `2.6` (default `2.6`)
 - **Direction**: Read / Write (`DdiCodebookReader`, `DdiCodebookWriter`)
 - **Extra**: `dartfx-crosswalk[ddi]`
 - **Highlights**: Supports single- and multi-file studies, multilingual text, `<concept vocabURI="...">`, code lists with missing-value flags and category frequencies, summary statistics, bounding boxes, funding agencies, data collectors, cleaning operations, and external resources (`otherMat`).
@@ -28,7 +28,7 @@
 - **Highlights**: Outputs framed JSON-LD or `rdflib.Graph` (`format="json-ld"` or `"turtle"`). Also exports `DdiCodebookCdifConverter` publicly.
 
 ### MLCommons Croissant (`croissant`)
-- **Versions**: `1.0`, `1.1` (default `1.0`)
+- **Versions**: `1.0`, `1.1` (default `1.1`)
 - **Direction**: Read / Write (`CroissantReader`, `CroissantWriter`)
 - **Extra**: `dartfx-crosswalk[croissant]`
 - **Highlights**:

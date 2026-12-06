@@ -30,7 +30,7 @@ class CroissantWriter(SpecWriter):
     """Writes ``FairMetadataIR`` to MLCommons Croissant 1.0 or 1.1 JSON-LD."""
 
     spec_id = "croissant"
-    supported_versions = ("1.0", "1.1")
+    supported_versions = ("1.1", "1.0")
 
     def write(
         self,
@@ -52,7 +52,7 @@ class CroissantWriter(SpecWriter):
                 "Install with: pip install 'dartfx-crosswalk[croissant]'"
             ) from err
 
-        ver = (version or "1.0").strip()
+        ver = (version or "1.1").strip()
         is_v11 = ver.startswith("1.1")
         conforms_to = CroissantVersion.V_1_1 if is_v11 else CroissantVersion.V_1_0
         context = mlc.Context(is_live_dataset=True, conforms_to=conforms_to)

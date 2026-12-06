@@ -17,10 +17,10 @@ def _sub(parent: ET.Element, tag: str, text: str | None = None, **attrib: str) -
 
 
 class DdiCodebookWriter(SpecWriter):
-    """Writes ``FairMetadataIR`` to a DDI-Codebook 2.5 XML string (or ``codeBookType``)."""
+    """Writes ``FairMetadataIR`` to a DDI-Codebook (2.6 / 2.5) XML string (or ``codeBookType``)."""
 
     spec_id = "ddi-c"
-    supported_versions = ("2.5",)
+    supported_versions = ("2.6", "2.5")
 
     def write(
         self,
@@ -29,11 +29,12 @@ class DdiCodebookWriter(SpecWriter):
         profile: str | None = None,
         **options: Any,
     ) -> Any:
-        """Serialize ``ir`` into DDI-Codebook 2.5 XML (or ``codeBookType`` if ``as_model=True``)."""
-        _ = (version, profile)
-        ns = "ddi:codebook:2_5"
+        """Serialize ``ir`` into DDI-Codebook 2.6 or 2.5 XML (or ``codeBookType`` if ``as_model=True``)."""
+        _ = profile
+        ver = (version or "2.6").strip()
+        ns = "ddi:codebook:2_5" if ver.startswith("2.5") else "ddi:codebook:2_6"
         ET.register_namespace("", ns)
-        root = ET.Element(f"{{{ns}}}codeBook", {"version": "2.5", "ID": ir.identification.id})
+        root = ET.Element(f"{{{ns}}}codeBook", {"version": ver, "ID": ir.identification.id})
         if ir.descriptive.languages:
             root.set("xml:lang", ir.descriptive.languages[0])
 

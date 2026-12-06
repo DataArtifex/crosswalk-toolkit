@@ -23,11 +23,11 @@ def test_specref_parse_and_resolve() -> None:
     ref2 = SpecRef.parse("ddi_codebook")
     assert ref2.spec == "ddi-c"
     resolved = ref2.resolved()
-    assert resolved.version == "2.5"
+    assert resolved.version == "2.6"
 
-    ref3 = SpecRef.parse("croissant@1.1")
+    ref3 = SpecRef.parse("croissant")
     assert ref3.spec == "croissant"
-    assert ref3.version == "1.1"
+    assert ref3.resolved().version == "1.1"
 
 
 def test_ir_populated_paths_and_i18n() -> None:

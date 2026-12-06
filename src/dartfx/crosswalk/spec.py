@@ -5,12 +5,12 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict
 
 DEFAULT_SPEC_VERSIONS: dict[str, str] = {
-    "ddi-c": "2.5",
+    "ddi-c": "2.6",
     "ddi-l": "3.3",
     "ddi-cdi": "1.0",
     "dcat": "3.0",
     "cdif": "2.0",
-    "croissant": "1.0",
+    "croissant": "1.1",
     "fairschema": "1.0",
 }
 

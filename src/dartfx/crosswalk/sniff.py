@@ -15,7 +15,7 @@ _CODEBOOK_VERSION_RE = re.compile(r"<(?:[A-Za-z0-9_.-]+:)?codeBook\b[^>]*\bversi
 def _sniff_xml(text: str) -> SpecRef | None:
     head = text[:8192]
     if re.search(r"<(?:[A-Za-z0-9_.-]+:)?codeBook\b", head):
-        ver = "2.5"
+        ver = "2.6"
         m = _CODEBOOK_VERSION_RE.search(head)
         if m:
             raw_v = m.group(1).strip()
@@ -25,6 +25,8 @@ def _sniff_xml(text: str) -> SpecRef | None:
                 ver = "2.6"
             elif raw_v.startswith("2.5"):
                 ver = "2.5"
+        elif "ddi:codebook:2_5" in head:
+            ver = "2.5"
         elif "ddi:codebook:2_6" in head:
             ver = "2.6"
         elif "1_2_2" in head:
@@ -85,8 +87,10 @@ def _sniff_json_dict(data: dict[str, Any]) -> SpecRef | None:
             return SpecRef(spec="croissant", version="1.1")
         if "mlcommons.org/croissant" in s:
             return SpecRef(spec="croissant", version="1.0")
-    if any("mlcommons.org/croissant" in s for s in ctx_strs):
+    if any("mlcommons.org/croissant/1.0" in s for s in ctx_strs):
         return SpecRef(spec="croissant", version="1.0")
+    if any("mlcommons.org/croissant" in s for s in ctx_strs):
+        return SpecRef(spec="croissant", version="1.1")
 
     # 3. CDIF 2.0 JSON-LD
     subject_of_strs = _flatten_strings(data.get("schema:subjectOf")) + _flatten_strings(data.get("dcterms:conformsTo"))
@@ -137,7 +141,8 @@ def _sniff_python_object(source: Any) -> SpecRef | None:
     mod_name = type(source).__module__
 
     if cls_name == "codeBookType" or "ddicodebook" in mod_name:
-        return SpecRef(spec="ddi-c", version="2.5")
+        cb_ver = getattr(source, "version", None)
+        return SpecRef(spec="ddi-c", version=str(cb_ver) if cb_ver else "2.6")
     if cls_name == "DatasetSchema" and "fairschema" in mod_name:
         return SpecRef(spec="fairschema", version="1.0")
     if cls_name == "SocrataDataset" or (

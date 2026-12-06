@@ -70,7 +70,7 @@ class DdiCodebookReader(SpecReader):
     """Reads DDI-Codebook XML (1.2.2 / 2.5 / 2.6), file paths, or ``codeBookType`` into ``FairMetadataIR``."""
 
     spec_id = "ddi-c"
-    supported_versions = ("2.5", "1.2.2", "2.6")
+    supported_versions = ("2.6", "2.5", "1.2.2")
 
     def detect_version(self, source: Any) -> str | None:
         """Detect DDI-Codebook version from XML attributes/namespaces or ``codeBookType``."""
@@ -93,11 +93,13 @@ class DdiCodebookReader(SpecReader):
                     return ver
                 if "1_2_2" in root.tag or "1.2" in root.tag:
                     return "1.2.2"
+                if "2_5" in root.tag or "2.5" in root.tag:
+                    return "2.5"
                 if "2_6" in root.tag or "2.6" in root.tag:
                     return "2.6"
             except ET.ParseError:
                 pass
-        return "2.5"
+        return "2.6"
 
     def read(self, source: Any, **options: Any) -> FairMetadataIR:
         """Parse DDI-Codebook input into ``FairMetadataIR``."""
@@ -111,7 +113,7 @@ class DdiCodebookReader(SpecReader):
                 "DDI-Codebook support requires 'dartfx-ddi'. Install with: pip install 'dartfx-crosswalk[ddi]'"
             ) from err
 
-        detected_ver = self.detect_version(source) or "2.5"
+        detected_ver = self.detect_version(source) or "2.6"
         cb: codeBookType
         if isinstance(source, codeBookType):
             cb = source
