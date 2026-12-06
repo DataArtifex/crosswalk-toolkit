@@ -86,13 +86,19 @@ class DcatWriter(SpecWriter):
         if (profile or "").lower() in {"ap", "ap-hvd"} and (
             ir.access_and_rights.applicable_legislation or ir.access_and_rights.hvd_categories
         ):
-            from rdflib import DCAT, RDF, URIRef
+            from rdflib import DCAT, RDF, Literal, URIRef
+
+            def _uri_or_literal(val: str) -> URIRef | Literal:
+                cleaned = val.strip()
+                if cleaned.startswith(("http://", "https://", "urn:")):
+                    return URIRef(cleaned)
+                return Literal(cleaned)
 
             ds_uri = next(graph.subjects(RDF.type, DCAT.Dataset), None)
             if ds_uri is not None:
                 for leg in ir.access_and_rights.applicable_legislation:
-                    graph.add((ds_uri, URIRef("http://data.europa.eu/r5r/applicableLegislation"), URIRef(leg)))
+                    graph.add((ds_uri, URIRef("http://data.europa.eu/r5r/applicableLegislation"), _uri_or_literal(leg)))
                 for cat in ir.access_and_rights.hvd_categories:
-                    graph.add((ds_uri, URIRef("http://data.europa.eu/r5r/hvdCategory"), URIRef(cat)))
+                    graph.add((ds_uri, URIRef("http://data.europa.eu/r5r/hvdCategory"), _uri_or_literal(cat)))
 
         return graph

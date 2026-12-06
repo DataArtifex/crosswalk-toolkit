@@ -29,8 +29,11 @@ class DcatReader(SpecReader):
     supported_versions = ("3.0",)
 
     def read(self, source: Any, **options: Any) -> FairMetadataIR:
-        """Parse DCAT RDF into ``FairMetadataIR``."""
-        _ = options
+        """Parse DCAT RDF into ``FairMetadataIR``.
+
+        Supports ``dataset_uri`` option to select a specific ``dcat:Dataset`` in a multi-dataset catalog.
+        """
+        dataset_uri = options.get("dataset_uri")
         try:
             from rdflib import DCAT, DCTERMS, FOAF, RDF, Graph, URIRef
             from rdflib.namespace import Namespace
@@ -61,9 +64,15 @@ class DcatReader(SpecReader):
         else:
             raise TypeError(f"Unsupported DCAT source type: {type(source).__name__}")
 
-        ds_uri = next(graph.subjects(RDF.type, DCAT.Dataset), None)
-        if ds_uri is None:
-            raise ValueError("No dcat:Dataset resource found in DCAT graph.")
+        if dataset_uri:
+            target_uri = URIRef(str(dataset_uri))
+            ds_uri = target_uri if (target_uri, RDF.type, DCAT.Dataset) in graph else None
+            if ds_uri is None:
+                raise ValueError(f"Dataset URI '{dataset_uri}' not found in DCAT graph.")
+        else:
+            ds_uri = next(graph.subjects(RDF.type, DCAT.Dataset), None)
+            if ds_uri is None:
+                raise ValueError("No dcat:Dataset resource found in DCAT graph.")
 
         ds_id = str(ds_uri)
         title = next((str(o) for o in graph.objects(ds_uri, DCTERMS.title)), ds_id)

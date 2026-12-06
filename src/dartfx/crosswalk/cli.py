@@ -11,6 +11,7 @@ from rich.console import Console
 from rich.table import Table
 
 from dartfx.crosswalk.engine import CrosswalkEngine
+from dartfx.crosswalk.spec import SpecRef
 
 app = typer.Typer(
     name="dartfx-xwalk",
@@ -104,7 +105,16 @@ def convert_cmd(
 ) -> None:
     """Convert a metadata artifact from one specification to another."""
     engine = CrosswalkEngine()
-    result = engine.convert(input_path, source_spec=from_spec, target_spec=to_spec, strategy=strategy)
+    convert_kwargs: dict[str, Any] = {}
+    try:
+        if SpecRef.parse(to_spec).spec == "cdif":
+            convert_kwargs["format"] = rdf_format
+        result = engine.convert(
+            input_path, source_spec=from_spec, target_spec=to_spec, strategy=strategy, **convert_kwargs
+        )
+    except (FileNotFoundError, ValueError, ImportError) as err:
+        console.print(f"[red]Error: {err}[/red]")
+        raise typer.Exit(code=1) from err
     rendered = _serialize_output(result.output, rdf_format=rdf_format)
 
     if output:
@@ -129,12 +139,16 @@ def assess_cmd(
 ) -> None:
     """Assess compatibility, loss, and target-profile gaps."""
     engine = CrosswalkEngine()
-    if input_path is not None:
-        rep = engine.assess_instance(input_path, source_spec=from_spec, target_spec=to_spec)
-    else:
-        if from_spec is None:
-            raise typer.BadParameter("--from is required when no input file is provided.")
-        rep = engine.assess_compatibility(source_spec=from_spec, target_spec=to_spec)
+    try:
+        if input_path is not None:
+            rep = engine.assess_instance(input_path, source_spec=from_spec, target_spec=to_spec)
+        else:
+            if from_spec is None:
+                raise typer.BadParameter("--from is required when no input file is provided.")
+            rep = engine.assess_compatibility(source_spec=from_spec, target_spec=to_spec)
+    except (FileNotFoundError, ValueError, ImportError) as err:
+        console.print(f"[red]Error: {err}[/red]")
+        raise typer.Exit(code=1) from err
 
     if fmt == "json":
         typer.echo(rep.to_json())

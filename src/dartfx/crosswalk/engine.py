@@ -199,6 +199,10 @@ class CrosswalkEngine:
         report = self.assessor.assess_instance(ir, tgt_ref, strategy="ir")
         return CrosswalkResult(output=output, ir=ir, report=report)
 
+    def assess(self, source_spec: str | SpecRef, target_spec: str | SpecRef) -> CrosswalkReport:
+        """Alias for :meth:`assess_compatibility`."""
+        return self.assess_compatibility(source_spec, target_spec)
+
     def assess_compatibility(self, source_spec: str | SpecRef, target_spec: str | SpecRef) -> CrosswalkReport:
         """Return static spec-to-spec compatibility, loss, and profile-gap assessment."""
         return self.assessor.assess_specs(source_spec, target_spec)

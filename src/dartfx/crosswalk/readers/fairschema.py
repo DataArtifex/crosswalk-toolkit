@@ -178,14 +178,37 @@ class FairSchemaReader(SpecReader):
         elif isinstance(sc, str):
             spatial_names.append(sc)
 
+        defs: dict[str, Any] = raw.get("$defs") if isinstance(raw.get("$defs"), dict) else {}
+
+        def _resolve_prop(prop: dict[str, Any]) -> dict[str, Any]:
+            merged: dict[str, Any] = {}
+            ref = prop.get("$ref")
+            if isinstance(ref, str) and ref.startswith("#/$defs/"):
+                target = defs.get(ref.removeprefix("#/$defs/"))
+                if isinstance(target, dict):
+                    merged.update(target)
+            if isinstance(prop.get("allOf"), list):
+                for sub in prop["allOf"]:
+                    if isinstance(sub, dict):
+                        sref = sub.get("$ref")
+                        if isinstance(sref, str) and sref.startswith("#/$defs/"):
+                            target = defs.get(sref.removeprefix("#/$defs/"))
+                            if isinstance(target, dict):
+                                merged.update(target)
+                        else:
+                            merged.update(sub)
+            merged.update(prop)
+            return merged
+
         props: dict[str, Any] = raw.get("properties") or {}
         required_set = set(raw.get("required") or [])
         variables: list[VariableField] = []
         codelists: dict[str, CodeList] = {}
 
-        for v_name, p in props.items():
-            if not isinstance(p, dict):
+        for v_name, raw_p in props.items():
+            if not isinstance(raw_p, dict):
                 continue
+            p = _resolve_prop(raw_p)
             cl_id: str | None = None
             cats: list[CodeCategory] = []
             missing_vals = {str(m) for m in (p.get("fair:missingValues") or [])}

@@ -40,7 +40,11 @@ class CdifReader(SpecReader):
             raw = json.loads(source.read_text(encoding="utf-8"))
         elif isinstance(source, str):
             stripped = source.strip()
-            raw = json.loads(stripped) if stripped.startswith("{") else json.loads(Path(stripped).read_text())
+            raw = (
+                json.loads(stripped)
+                if stripped.startswith("{")
+                else json.loads(Path(stripped).read_text(encoding="utf-8"))
+            )
         else:
             raise TypeError(f"Unsupported CDIF source type: {type(source).__name__}")
 
@@ -65,8 +69,13 @@ class CdifReader(SpecReader):
                         out.append(Agent(name=str(name), role=role))
             return out
 
+        def _as_list(val: Any) -> list[Any]:
+            if val is None:
+                return []
+            return val if isinstance(val, list) else [val]
+
         files: list[DistributionFile] = []
-        for idx, d in enumerate(_g("distribution") or []):
+        for idx, d in enumerate(_as_list(_g("distribution"))):
             if not isinstance(d, dict):
                 continue
             files.append(
@@ -79,7 +88,7 @@ class CdifReader(SpecReader):
             )
 
         variables: list[VariableField] = []
-        for idx, v in enumerate(_g("variableMeasured") or []):
+        for idx, v in enumerate(_as_list(_g("variableMeasured"))):
             if not isinstance(v, dict):
                 continue
             v_name = str(v.get("schema:name") or v.get("name") or f"var_{idx + 1}")

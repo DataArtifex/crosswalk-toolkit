@@ -124,13 +124,33 @@ class CompatibilityMatrix(BaseModel):
             rows.append(f"| `{src}` | " + " | ".join(vals) + " |")
         return "\n".join(rows)
 
+    def to_csv(self) -> str:
+        """Render a CSV matrix of pairwise preservation fidelity scores."""
+        buf = io.StringIO()
+        writer = csv.writer(buf, lineterminator="\n")
+        writer.writerow(["Source \\ Target", *self.specs])
+        for src in self.specs:
+            vals: list[str] = []
+            for tgt in self.specs:
+                if src == tgt:
+                    vals.append("1.0000")
+                else:
+                    cell = self.get_cell(src, tgt)
+                    vals.append(f"{cell.fidelity_score:.4f}" if cell else "")
+            writer.writerow([src, *vals])
+        return buf.getvalue()
+
     def to_latex(self) -> str:
         """Render a LaTeX ``tabular`` compatibility matrix for papers."""
+
+        def _esc(val: str) -> str:
+            return val.replace("_", "\\_")
+
         cols = "l" + "c" * len(self.specs)
         lines = [
             f"\\begin{{tabular}}{{{cols}}}",
             "\\hline",
-            "Source $\\rightarrow$ Target & " + " & ".join(f"\\texttt{{{s}}}" for s in self.specs) + " \\\\",
+            "Source $\\rightarrow$ Target & " + " & ".join(f"\\texttt{{{_esc(s)}}}" for s in self.specs) + " \\\\",
             "\\hline",
         ]
         for src in self.specs:
@@ -141,7 +161,7 @@ class CompatibilityMatrix(BaseModel):
                 else:
                     cell = self.get_cell(src, tgt)
                     vals.append(f"{cell.fidelity_score * 100:.0f}\\%" if cell else "--")
-            lines.append(f"\\texttt{{{src}}} & " + " & ".join(vals) + " \\\\")
+            lines.append(f"\\texttt{{{_esc(src)}}} & " + " & ".join(vals) + " \\\\")
         lines.extend(["\\hline", "\\end{tabular}"])
         return "\n".join(lines)
 

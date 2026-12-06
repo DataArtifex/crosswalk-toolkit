@@ -17,8 +17,9 @@ Every conversion or assessment produces a structured `CrosswalkReport` comparing
 The `fidelity_score` (`0.0` to `1.0`) weights each mapped field by its SKOS/SSSOM match quality:
 
 - `exactMatch`: `1.0`
-- `closeMatch`: `0.75`
-- `broadMatch` / `narrowMatch`: `0.5`
+- `closeMatch`: `0.85`
+- `broadMatch`: `0.65`
+- `narrowMatch`: `0.5`
 - `unmapped`: `0.0`
 
 ## Static vs. Instance Assessment
@@ -35,9 +36,9 @@ matrix = engine.generate_matrix(
     ["ddi-c@2.5", "dcat:ap-hvd", "cdif:complete", "croissant@1.0", "croissant@1.1", "fairschema"]
 )
 
-matrix.to_markdown()   # GitHub-flavored Markdown table
-matrix.to_csv()        # CSV table of fidelity scores
-matrix.to_json()       # Full structured JSON with diagnostics
-matrix.to_latex()      # Publication-ready LaTeX tabular environment
-matrix.to_sssom_tsv()  # SSSOM-compliant TSV mapping table
+matrix.to_markdown()                  # GitHub-flavored Markdown table
+matrix.to_csv()                       # CSV table of fidelity scores
+matrix.to_json()                      # Full structured JSON with diagnostics
+matrix.to_latex()                     # Publication-ready LaTeX tabular environment
+engine.assessor.export_sssom_tsv()    # SSSOM-compliant TSV mapping table
 ```

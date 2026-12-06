@@ -87,6 +87,7 @@ matrix = engine.generate_matrix(
 )
 
 print(matrix.to_markdown())
+csv_table = matrix.to_csv()
 latex_table = matrix.to_latex()
-sssom_tsv = matrix.to_sssom_tsv()
+sssom_tsv = engine.assessor.export_sssom_tsv()
 ```
