@@ -62,11 +62,37 @@ def list_specs() -> None:
         console.print("\n[bold]Direct fast-path bridges:[/bold] " + ", ".join(f"{s} -> {t}" for s, t in bridges))
 
 
+@app.command("detect")
+def detect_cmd(
+    input_path: Annotated[Path, typer.Argument(help="Input metadata file path")],
+    as_json: Annotated[bool, typer.Option("--json", help="Emit structured JSON output")] = False,
+) -> None:
+    """Auto-detect the specification, version, and profile of a metadata file."""
+    engine = CrosswalkEngine()
+    try:
+        ref = engine.detect_spec(input_path)
+    except ValueError as err:
+        console.print(f"[red]{err}[/red]")
+        raise typer.Exit(code=1) from err
+
+    if as_json:
+        typer.echo(
+            json.dumps(
+                {"spec": ref.spec, "version": ref.version, "profile": ref.profile, "ref": str(ref)},
+                indent=2,
+            )
+        )
+    else:
+        typer.echo(str(ref))
+
+
 @app.command("convert")
 def convert_cmd(
     input_path: Annotated[Path, typer.Argument(help="Input metadata file path")],
-    from_spec: Annotated[str, typer.Option("--from", help="Source spec (e.g. ddi-c, fairschema, croissant@1.1)")],
     to_spec: Annotated[str, typer.Option("--to", help="Target spec (e.g. dcat:ap-hvd, cdif, croissant@1.1)")],
+    from_spec: Annotated[
+        str | None, typer.Option("--from", help="Source spec (auto-detected from input if omitted)")
+    ] = None,
     output: Annotated[Path | None, typer.Option("--output", "-o", help="Output file path")] = None,
     report: Annotated[Path | None, typer.Option("--report", "-r", help="Optional JSON report output path")] = None,
     strategy: Annotated[
@@ -95,7 +121,9 @@ def convert_cmd(
 @app.command("assess")
 def assess_cmd(
     input_path: Annotated[Path | None, typer.Argument(help="Optional input file (omit for static spec check)")] = None,
-    from_spec: Annotated[str, typer.Option("--from", help="Source spec[@version][:profile]")] = "ddi-c@2.5",
+    from_spec: Annotated[
+        str | None, typer.Option("--from", help="Source spec[@version][:profile] (auto-detected if file given)")
+    ] = None,
     to_spec: Annotated[str, typer.Option("--to", help="Target spec[@version][:profile]")] = "dcat:ap-hvd",
     fmt: Annotated[Literal["markdown", "json"], typer.Option("--format", "-f", help="Report format")] = "markdown",
 ) -> None:
@@ -104,6 +132,8 @@ def assess_cmd(
     if input_path is not None:
         rep = engine.assess_instance(input_path, source_spec=from_spec, target_spec=to_spec)
     else:
+        if from_spec is None:
+            raise typer.BadParameter("--from is required when no input file is provided.")
         rep = engine.assess_compatibility(source_spec=from_spec, target_spec=to_spec)
 
     if fmt == "json":

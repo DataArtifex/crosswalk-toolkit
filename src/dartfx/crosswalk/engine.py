@@ -24,6 +24,7 @@ from dartfx.crosswalk.readers import (
     FairSchemaReader,
 )
 from dartfx.crosswalk.registry import MappingRegistry
+from dartfx.crosswalk.sniff import detect_spec as _detect_spec
 from dartfx.crosswalk.spec import SpecRef
 from dartfx.crosswalk.writers import (
     CdifWriter,
@@ -122,9 +123,20 @@ class CrosswalkEngine:
         """Return registered direct fast-path ``(source_spec, target_spec)`` pairs."""
         return sorted(self._bridges.keys())
 
-    def read(self, source: Any, source_spec: str | SpecRef, **options: Any) -> FairMetadataIR:
-        """Read ``source`` into a canonical ``FairMetadataIR``."""
-        src_ref = SpecRef.parse(source_spec)
+    def detect_spec(self, source: Any) -> SpecRef:
+        """Auto-detect the specification of ``source`` (checking plugin ``sniff()`` hooks first)."""
+        for reader in self._readers.values():
+            try:
+                detected = reader.sniff(source)
+            except Exception:
+                detected = None
+            if detected is not None:
+                return SpecRef.parse(detected)
+        return _detect_spec(source)
+
+    def read(self, source: Any, source_spec: str | SpecRef | None = None, **options: Any) -> FairMetadataIR:
+        """Read ``source`` into a canonical ``FairMetadataIR`` (auto-detecting spec if ``source_spec`` is omitted)."""
+        src_ref = self.detect_spec(source) if source_spec is None else SpecRef.parse(source_spec)
         if src_ref.spec not in self._readers:
             raise ValueError(f"No reader registered for specification '{src_ref.spec}'.")
         reader = self._readers[src_ref.spec]
@@ -144,13 +156,15 @@ class CrosswalkEngine:
     def convert(
         self,
         source: Any,
-        source_spec: str | SpecRef,
-        target_spec: str | SpecRef,
+        source_spec: str | SpecRef | None = None,
+        target_spec: str | SpecRef | None = None,
         strategy: Literal["auto", "ir", "direct"] = "auto",
         **options: Any,
     ) -> CrosswalkResult:
-        """Convert ``source`` from ``source_spec`` to ``target_spec`` with a compatibility report."""
-        src_ref = SpecRef.parse(source_spec)
+        """Convert ``source`` from ``source_spec`` (or auto-detected spec) to ``target_spec``."""
+        if target_spec is None:
+            raise ValueError("target_spec is required.")
+        src_ref = self.detect_spec(source) if source_spec is None else SpecRef.parse(source_spec)
         tgt_ref = SpecRef.parse(target_spec).resolved()
         bridge_key = (src_ref.spec, tgt_ref.spec)
 
@@ -192,10 +206,12 @@ class CrosswalkEngine:
     def assess_instance(
         self,
         source: Any,
-        source_spec: str | SpecRef,
-        target_spec: str | SpecRef,
+        source_spec: str | SpecRef | None = None,
+        target_spec: str | SpecRef | None = None,
     ) -> CrosswalkReport:
-        """Read ``source`` and assess actual instance-level loss against ``target_spec``."""
+        """Read ``source`` (auto-detecting if ``source_spec`` is omitted) and assess loss against ``target_spec``."""
+        if target_spec is None:
+            raise ValueError("target_spec is required.")
         ir = self.read(source, source_spec)
         return self.assessor.assess_instance(ir, target_spec)
 

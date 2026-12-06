@@ -23,16 +23,16 @@ uv pip install "dartfx-crosswalk[ddi,dcat,croissant]"
 ## Converting Metadata
 
 ```python
-from dartfx.crosswalk import CrosswalkEngine
+from dartfx.crosswalk import CrosswalkEngine, detect_spec
+
+# Auto-detect specification, version, and profile from a file, string, dict, or model object
+spec_ref = detect_spec("study.xml")  # SpecRef(spec='ddi-c', version='2.5')
 
 engine = CrosswalkEngine()
 
 # Convert a DDI-Codebook 2.5 XML file into MLCommons Croissant 1.1 JSON-LD
-result = engine.convert(
-    "study.xml",
-    source_spec="ddi-c@2.5",
-    target_spec="croissant@1.1",
-)
+# (source_spec is optional and auto-detected when omitted)
+result = engine.convert("study.xml", target_spec="croissant@1.1")
 
 croissant_payload = result.output
 print(f"Fidelity score: {result.report.fidelity_score:.2f}")

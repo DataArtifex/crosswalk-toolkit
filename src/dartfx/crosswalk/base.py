@@ -19,6 +19,11 @@ class SpecReader(ABC):
         _ = source
         return self.supported_versions[0] if self.supported_versions else None
 
+    def sniff(self, source: Any) -> Any:
+        """Optional hook returning a ``SpecRef`` (or spec string) if this reader recognizes ``source``."""
+        _ = source
+        return None
+
     @abstractmethod
     def read(self, source: Any, **options: Any) -> FairMetadataIR:
         """Parse ``source`` into ``FairMetadataIR``."""

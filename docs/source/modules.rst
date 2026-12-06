@@ -27,6 +27,11 @@ Engine & Base Protocols
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: dartfx.crosswalk.sniff
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Intermediate Representation (IR)
 --------------------------------
 

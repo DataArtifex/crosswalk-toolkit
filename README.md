@@ -91,11 +91,14 @@ print(matrix.to_markdown())
 # List available specifications, versions, profiles, and plugins
 dartfx-xwalk specs
 
-# Convert a DDI-Codebook XML file to Croissant 1.1 JSON-LD and save the fidelity report
-dartfx-xwalk convert study.xml --from ddi-c --to croissant@1.1 -o study.croissant.jsonld -r report.json
+# Auto-detect a metadata file's specification, version, and profile
+dartfx-xwalk detect study.xml
 
-# Assess compatibility without writing converted output
-dartfx-xwalk assess study.xml --from ddi-c --to dcat:ap-hvd --format markdown
+# Convert a file (auto-detecting --from) to Croissant 1.1 JSON-LD and save the fidelity report
+dartfx-xwalk convert study.xml --to croissant@1.1 -o study.croissant.jsonld -r report.json
+
+# Assess compatibility without writing converted output (--from auto-detected from file)
+dartfx-xwalk assess study.xml --to dcat:ap-hvd --format markdown
 
 # Export a pairwise compatibility matrix to LaTeX or SSSOM TSV
 dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,cdif,croissant@1.0,croissant@1.1,fairschema --format latex
