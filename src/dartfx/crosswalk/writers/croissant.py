@@ -62,6 +62,13 @@ class CroissantWriter(SpecWriter):
         desc_str = pick_text(ir.descriptive.abstract)
 
         files = list(ir.distributions.files)
+        if req_files := options.get("files"):
+            wanted = {str(x).strip() for x in req_files if str(x).strip()}
+            matched = [f for f in files if f.id in wanted or f.name in wanted]
+            if not matched:
+                avail = ", ".join(f.id for f in files) or "(none)"
+                raise ValueError(f"Requested file(s) {sorted(wanted)} not found. Available files: {avail}")
+            files = matched
         if not files and ir.structure.variables:
             from dartfx.crosswalk.ir.models import DistributionFile
 
@@ -69,8 +76,10 @@ class CroissantWriter(SpecWriter):
         if not files or not ir.structure.variables:
             raise ValueError("Croissant metadata requires tabular file and variable metadata.")
 
+        selected_file_ids = {f.id for f in files}
+        candidate_vars = [v for v in ir.structure.variables if (v.file_id or files[0].id) in selected_file_ids]
         max_vars = options.get("max_variables")
-        selected_vars, _ = allocate_variables_per_file(ir.structure.variables, max_variables=max_vars)
+        selected_vars, _ = allocate_variables_per_file(candidate_vars, max_variables=max_vars)
         include_codes = bool(options.get("include_codes", True))
         max_codes = int(options.get("max_codes", 100))
 

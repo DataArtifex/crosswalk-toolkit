@@ -25,7 +25,7 @@ class DcatWriter(SpecWriter):
         """Convert ``ir`` into an ``rdflib.Graph`` for the requested DCAT profile."""
         _ = version
         try:
-            from dartfx.dcat.ddicodebook import DdiCodebookDcatConverter
+            from dartfx.crosswalk.writers._dcat_builder import DdiCodebookDcatConverter
         except ImportError as err:
             raise ImportError(
                 "DCAT writing requires 'dartfx-dcat'. Install with: pip install 'dartfx-crosswalk[dcat]'"

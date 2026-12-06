@@ -25,8 +25,8 @@ class CdifWriter(SpecWriter):
         """Convert ``ir`` into CDIF 2.0 output (model or serialized string if ``format`` is set)."""
         _ = version
         try:
-            from dartfx.cdif.converters.ddicodebook import DdiCodebookCdifConverter
             from dartfx.cdif.serialization import serialize_cdif
+            from dartfx.crosswalk.writers._cdif_builder import DdiCodebookCdifConverter
         except ImportError as err:
             raise ImportError(
                 "CDIF writing requires 'dartfx-cdif'. Install with: pip install 'dartfx-crosswalk[cdif]'"
