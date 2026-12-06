@@ -216,13 +216,22 @@ def test_cli_cdif_turtle_and_clean_errors(tmp_path: Path) -> None:
     assert "Cross-Specification Compatibility Matrix" in res_table.stdout
     assert "100%" in res_table.stdout
 
-    res_csv = runner.invoke(app, ["matrix", "--specs", "ddi-c@2.6,dcat:ap-hvd", "--format", "csv"])
+    res_csv = runner.invoke(app, ["matrix", "--specs", "ddi-c@2.6,dcat:ap-hvd", "--format", "csv", "-o", "-"])
     assert res_csv.exit_code == 0
     assert "Source \\ Target" in res_csv.stdout
 
-    res_all = runner.invoke(app, ["matrix", "--all", "--format", "csv"])
+    # Auto-write to current directory when --format != table and -o is omitted
+    import os
+
+    prev_cwd = os.getcwd()
+    try:
+        os.chdir(tmp_path)
+        res_all = runner.invoke(app, ["matrix", "--all", "--format", "csv"])
+    finally:
+        os.chdir(prev_cwd)
     assert res_all.exit_code == 0
-    assert "ddi-l@3.3" in res_all.stdout
-    assert "ddi-l@4.0" in res_all.stdout
-    assert "croissant@1.0" in res_all.stdout
-    assert "croissant@1.1" in res_all.stdout
+    auto_csv = (tmp_path / "crosswalk_matrix.csv").read_text(encoding="utf-8")
+    assert "ddi-l@3.3" in auto_csv
+    assert "ddi-l@4.0" in auto_csv
+    assert "croissant@1.0" in auto_csv
+    assert "croissant@1.1" in auto_csv

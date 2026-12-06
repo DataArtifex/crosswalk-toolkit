@@ -179,26 +179,33 @@ def test_coverage_report_formats_and_domain_filter() -> None:
     assert all(r.domain in {"structure", "codelists"} for r in struct_rep.rows)
 
 
-def test_cli_report_command(tmp_path) -> None:
+def test_cli_report_command(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner
 
     from dartfx.crosswalk.cli import app
 
+    monkeypatch.chdir(tmp_path)
     runner = CliRunner()
-    html_path = tmp_path / "report.html"
+
+    # Non-table format auto-writes to crosswalk_report.<ext> in current directory
     res_html = runner.invoke(
         app,
-        ["report", "--specs", "ddi-c@2.6,croissant@1.1", "--format", "html", "-o", str(html_path)],
+        ["report", "--specs", "ddi-c@2.6,croissant@1.1", "--format", "html"],
     )
     assert res_html.exit_code == 0, res_html.output
-    assert html_path.exists()
-    assert "<!DOCTYPE html>" in html_path.read_text(encoding="utf-8")
+    auto_html = tmp_path / "crosswalk_report.html"
+    assert auto_html.exists()
+    assert "<!DOCTYPE html>" in auto_html.read_text(encoding="utf-8")
 
+    # Table format prints to console by default
     res_table = runner.invoke(app, ["report", "--specs", "ddi-c@2.6,dcat:us", "--domains", "identification"])
     assert res_table.exit_code == 0, res_table.output
     assert "identification.doi" in res_table.output
 
-    res_csv = runner.invoke(app, ["report", "--all", "--format", "csv", "--domains", "identification"])
-    assert res_csv.exit_code == 0, res_csv.output
-    assert "ddi-c@2.6 [match]" in res_csv.output
-    assert "ddi-l@4.0 [match]" in res_csv.output
+    # Explicit '-o -' streams non-table format to stdout
+    res_csv_stdout = runner.invoke(
+        app, ["report", "--all", "--format", "csv", "--domains", "identification", "-o", "-"]
+    )
+    assert res_csv_stdout.exit_code == 0, res_csv_stdout.output
+    assert "ddi-c@2.6 [match]" in res_csv_stdout.output
+    assert "ddi-l@4.0 [match]" in res_csv_stdout.output

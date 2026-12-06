@@ -183,6 +183,38 @@ def _build_matrix_table(mat: Any) -> Table:
     return table
 
 
+_MATRIX_DEFAULT_FILENAMES: dict[str, str] = {
+    "markdown": "crosswalk_matrix.md",
+    "csv": "crosswalk_matrix.csv",
+    "latex": "crosswalk_matrix.tex",
+    "json": "crosswalk_matrix.json",
+    "sssom": "crosswalk_matrix.sssom.tsv",
+}
+
+_REPORT_DEFAULT_FILENAMES: dict[str, str] = {
+    "html": "crosswalk_report.html",
+    "markdown": "crosswalk_report.md",
+    "json": "crosswalk_report.json",
+    "csv": "crosswalk_report.csv",
+}
+
+
+def _emit_formatted_output(
+    rendered: str,
+    *,
+    fmt: str,
+    kind: str,
+    output: Path | None,
+    default_filename: str,
+) -> None:
+    if output is not None and str(output) == "-":
+        typer.echo(rendered)
+        return
+    target = output if output is not None else Path(default_filename)
+    target.write_text(rendered, encoding="utf-8")
+    console.print(f"[green]Wrote {fmt} {kind} to {target}[/green]")
+
+
 @app.command("matrix")
 def matrix_cmd(
     specs: Annotated[str | None, typer.Option("--specs", help="Comma-separated spec refs")] = None,
@@ -194,7 +226,14 @@ def matrix_cmd(
         Literal["table", "markdown", "csv", "latex", "json", "sssom"],
         typer.Option("--format", "-f", help="Matrix export format (default: console table)"),
     ] = "table",
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Optional output file path")] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Output file path (auto-named in current dir for non-table formats; use '-' for stdout)",
+        ),
+    ] = None,
 ) -> None:
     """Generate a pairwise cross-specification compatibility matrix or SSSOM mapping TSV."""
     engine = CrosswalkEngine()
@@ -230,11 +269,13 @@ def matrix_cmd(
         else:
             rendered = mat.to_markdown()
 
-    if output:
-        output.write_text(rendered, encoding="utf-8")
-        console.print(f"[green]Wrote {fmt} matrix to {output}[/green]")
-    else:
-        typer.echo(rendered)
+    _emit_formatted_output(
+        rendered,
+        fmt=fmt,
+        kind="matrix",
+        output=output,
+        default_filename=_MATRIX_DEFAULT_FILENAMES[fmt],
+    )
 
 
 _RICH_MATCH_BADGE: dict[str, str] = {
@@ -302,7 +343,14 @@ def report_cmd(
         Literal["table", "html", "markdown", "json", "csv"],
         typer.Option("--format", "-f", help="Report format (default: console table; use 'html' for interactive)"),
     ] = "table",
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Optional output file path")] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Output file path (auto-named in current dir for non-table formats; use '-' for stdout)",
+        ),
+    ] = None,
     title: Annotated[
         str,
         typer.Option("--title", help="Report title (used for HTML export)"),
@@ -349,8 +397,10 @@ def report_cmd(
     else:
         rendered = rep.to_markdown(include_paths=not no_paths)
 
-    if output:
-        output.write_text(rendered, encoding="utf-8")
-        console.print(f"[green]Wrote {fmt} report to {output}[/green]")
-    else:
-        typer.echo(rendered)
+    _emit_formatted_output(
+        rendered,
+        fmt=fmt,
+        kind="report",
+        output=output,
+        default_filename=_REPORT_DEFAULT_FILENAMES[fmt],
+    )

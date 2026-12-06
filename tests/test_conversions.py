@@ -149,7 +149,9 @@ def test_cli_commands(tmp_path: Path) -> None:
     assert "http://mlcommons.org/croissant/1.1" in out_cr.read_text(encoding="utf-8")
     assert "fidelity_score" in out_rep.read_text(encoding="utf-8")
 
-    res_matrix = runner.invoke(app, ["matrix", "--specs", "ddi-c,dcat:ap-hvd,croissant@1.1", "--format", "latex"])
+    res_matrix = runner.invoke(
+        app, ["matrix", "--specs", "ddi-c,dcat:ap-hvd,croissant@1.1", "--format", "latex", "-o", "-"]
+    )
     assert res_matrix.exit_code == 0
     assert "\\begin{tabular}" in res_matrix.stdout
 

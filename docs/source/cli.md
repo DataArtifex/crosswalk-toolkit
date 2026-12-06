@@ -52,7 +52,7 @@ dartfx-xwalk assess --from ddi-c@2.5 --to croissant@1.1 --format json
 
 ### `dartfx-xwalk matrix`
 
-Generate a pairwise compatibility matrix across multiple specifications/profiles (renders a color-coded console `table` by default; also supports `markdown`, `csv`, `latex`, `json`, and `sssom`):
+Generate a pairwise compatibility matrix across multiple specifications/profiles (renders a color-coded console `table` by default; non-table formats `markdown`, `csv`, `latex`, `json`, and `sssom` automatically write to `crosswalk_matrix.<ext>` in the current directory unless `-o` specifies a custom path or `-o -` streams to stdout):
 
 ```bash
 # Color-coded console table (default: one default version per spec)
@@ -99,24 +99,24 @@ dartfx-xwalk report --format json -o crosswalk.json
 
 ### `dartfx-xwalk report`
 
-Generate an in-depth **Property × Standard** crosswalk coverage report flagging every canonical IR property's match quality, requirement level, and native element path across standards (`table` by default; also supports interactive `html`, `markdown`, `csv`, and `json`):
+Generate an in-depth **Property × Standard** crosswalk coverage report flagging every canonical IR property's match quality, requirement level, and native element path across standards (`table` by default; non-table formats `html`, `markdown`, `csv`, and `json` automatically write to `crosswalk_report.<ext>` in the current directory unless `-o` specifies a custom path or `-o -` streams to stdout):
 
 ```bash
 # Color-coded console table + standards coverage summary
 dartfx-xwalk report
 
-# Standalone interactive HTML explorer (offline-ready, searchable, filterable)
-dartfx-xwalk report --format html -o crosswalk_explorer.html
+# Standalone interactive HTML explorer (auto-writes ./crosswalk_report.html)
+dartfx-xwalk report --format html
 
-# Include all declared specification versions
+# Include all declared specification versions (custom output path)
 dartfx-xwalk report --all --format html -o crosswalk_all_versions.html
 
-# Focus on specific IR domains (e.g. structure & codelists) in Markdown or CSV
+# Focus on specific IR domains (auto-writes ./crosswalk_report.md or ./crosswalk_report.csv)
 dartfx-xwalk report --specs ddi-c@2.6,ddi-l@4.0,croissant@1.1,fairschema \
-  --domains structure,codelists --format markdown -o structure_crosswalk.md
+  --domains structure,codelists --format markdown
 
-dartfx-xwalk report --format csv -o crosswalk_properties.csv
-dartfx-xwalk report --format json -o crosswalk_report.json
+dartfx-xwalk report --format csv
+dartfx-xwalk report --format json -o -   # Stream JSON to stdout
 ```
 
 Options:
@@ -126,4 +126,4 @@ Options:
 - `--format` / `-f`: Output format (`table`, `html`, `markdown`, `json`, `csv`).
 - `--title`: Custom title for the HTML explorer.
 - `--paths` / `--no-paths`: Include or omit native element paths in Markdown cells.
-- `--output` / `-o`: Write report to a file instead of stdout.
+- `--output` / `-o`: Custom output file path (defaults to `./crosswalk_report.<ext>` for non-table formats; pass `-` to print to stdout).
