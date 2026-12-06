@@ -156,13 +156,40 @@ def assess_cmd(
         typer.echo(rep.to_markdown())
 
 
+def _build_matrix_table(mat: Any) -> Table:
+    table = Table(title="Cross-Specification Compatibility Matrix")
+    table.add_column("Source → Target", style="cyan", no_wrap=True)
+    for spec in mat.specs:
+        table.add_column(spec, justify="right", no_wrap=True)
+
+    for src in mat.specs:
+        row: list[str] = [src]
+        for tgt in mat.specs:
+            if src == tgt:
+                row.append("[dim]100%[/dim]")
+            else:
+                cell = mat.get_cell(src, tgt)
+                if cell is None:
+                    row.append("[dim]—[/dim]")
+                else:
+                    pct = f"{cell.fidelity_score:.0%}"
+                    if cell.fidelity_score >= 0.8:
+                        row.append(f"[green]{pct}[/green]")
+                    elif cell.fidelity_score >= 0.5:
+                        row.append(f"[yellow]{pct}[/yellow]")
+                    else:
+                        row.append(f"[red]{pct}[/red]")
+        table.add_row(*row)
+    return table
+
+
 @app.command("matrix")
 def matrix_cmd(
     specs: Annotated[str | None, typer.Option("--specs", help="Comma-separated spec refs")] = None,
     fmt: Annotated[
-        Literal["markdown", "latex", "json", "sssom"],
-        typer.Option("--format", "-f", help="Matrix export format"),
-    ] = "markdown",
+        Literal["table", "markdown", "csv", "latex", "json", "sssom"],
+        typer.Option("--format", "-f", help="Matrix export format (default: console table)"),
+    ] = "table",
     output: Annotated[Path | None, typer.Option("--output", "-o", help="Optional output file path")] = None,
 ) -> None:
     """Generate a pairwise cross-specification compatibility matrix or SSSOM mapping TSV."""
@@ -173,7 +200,19 @@ def matrix_cmd(
         rendered = engine.assessor.export_sssom_tsv(spec_list)  # type: ignore[arg-type]
     else:
         mat = engine.generate_matrix(spec_list)  # type: ignore[arg-type]
-        if fmt == "latex":
+        if fmt == "table":
+            table = _build_matrix_table(mat)
+            if output:
+                rec_console = Console(record=True, no_color=True, width=160)
+                rec_console.print(table)
+                output.write_text(rec_console.export_text(), encoding="utf-8")
+                console.print(f"[green]Wrote table matrix to {output}[/green]")
+            else:
+                console.print(table)
+            return
+        if fmt == "csv":
+            rendered = mat.to_csv()
+        elif fmt == "latex":
             rendered = mat.to_latex()
         elif fmt == "json":
             rendered = mat.to_json()

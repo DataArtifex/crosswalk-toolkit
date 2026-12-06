@@ -52,11 +52,15 @@ dartfx-xwalk assess --from ddi-c@2.5 --to croissant@1.1 --format json
 
 ### `dartfx-xwalk matrix`
 
-Generate a pairwise compatibility matrix across multiple specifications/profiles:
+Generate a pairwise compatibility matrix across multiple specifications/profiles (renders a color-coded console `table` by default; also supports `markdown`, `csv`, `latex`, `json`, and `sssom`):
 
 ```bash
-# Markdown table
+# Color-coded console table (default)
 dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,cdif:complete,croissant@1.0,croissant@1.1,fairschema
+
+# Markdown or CSV export
+dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,croissant@1.1 --format markdown
+dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,croissant@1.1 --format csv -o matrix.csv
 
 # LaTeX table for papers/reports
 dartfx-xwalk matrix --specs ddi-c,dcat:ap-hvd,croissant@1.1 --format latex

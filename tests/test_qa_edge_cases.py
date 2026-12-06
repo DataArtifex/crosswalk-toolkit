@@ -209,3 +209,13 @@ def test_cli_cdif_turtle_and_clean_errors(tmp_path: Path) -> None:
     res_missing = runner.invoke(app, ["convert", str(tmp_path / "nope.xml"), "--to", "dcat"])
     assert res_missing.exit_code == 1
     assert "Error:" in res_missing.stdout
+
+    # Default matrix outputs Rich console table (not Markdown pipes)
+    res_table = runner.invoke(app, ["matrix", "--specs", "ddi-c@2.6,dcat:ap-hvd"])
+    assert res_table.exit_code == 0
+    assert "Cross-Specification Compatibility Matrix" in res_table.stdout
+    assert "100%" in res_table.stdout
+
+    res_csv = runner.invoke(app, ["matrix", "--specs", "ddi-c@2.6,dcat:ap-hvd", "--format", "csv"])
+    assert res_csv.exit_code == 0
+    assert "Source \\ Target" in res_csv.stdout
