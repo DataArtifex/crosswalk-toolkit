@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - 2026-12-05
+## [0.1.0] - 2026-12-06
 
 ### Added
 - **Hub-and-Spoke Crosswalk Engine (`CrosswalkEngine`)**: Central orchestrator converting dataset metadata via the 10-facet `FairMetadataIR` Pydantic v2 hub (`identification`, `descriptive`, `agents`, `coverage`, `access_and_rights`, `methodology`, `distributions`, `structure`, `codelists`, `provenance`) with multilingual (`I18nText`) support.
@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `FairSchemaReader` (`#/$defs/` `$ref` & `allOf` resolution) / `FairSchemaWriter` (`file_id` filtering & multi-file collision disambiguation).
 - **Direct Fast-Path Bridges**: `DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`, `DdiLifecycleVersionBridge` (`ddi-l@3.3 <-> ddi-l@4.0` with `validate_ddi33_compatibility` warnings), `FairSchemaToDdiLifecycleBridge`, and `FairSchemaToDdiCdiBridge`.
 - **Auto-Sniffing Helper (`detect_spec`) & Plugin Architecture**: Programmatic `detect_spec()` helper, `SpecReader.sniff()` hook, and `importlib.metadata` entry-point discovery (`dartfx.crosswalk.readers`, `dartfx.crosswalk.writers`, `dartfx.crosswalk.mappings`).
-- **In-Depth Crosswalk Coverage Reports (`CrosswalkCoverageReport`)**: Property-by-standard crosswalk matrices flagging match quality, requirement level, native paths, domain heatmaps, and pairwise diffs — exportable to standalone interactive **HTML**, **Markdown**, **CSV**, **JSON**, and Rich console **table** via `engine.generate_report()` and `dartfx-xwalk report`.
+- **In-Depth Crosswalk Coverage Reports (`CrosswalkCoverageReport`)**: Property-by-standard crosswalk matrices flagging match quality, `core`/`extended` tiers, requirement level, native paths, domain heatmaps, pairwise diffs, and quantified **FAIR Practices & Reusability** scores (`variable_cascade`, `reusable_codelists`, `reusable_categories`, `reusable_concepts`, `reusable_questions`) — exportable to standalone interactive **HTML**, **Markdown**, **CSV**, **JSON**, and Rich console **table** via `engine.generate_report()` and `dartfx-xwalk report` (auto-writing to `./crosswalk_report.<ext>` for non-table formats).
+- **Maximal Round-Trip & Idempotency Test Suite**: Verified 100% same-spec preservation and second-pass idempotency across `ddi-c@2.6`, `ddi-c@2.5`, `dcat:ap-hvd`, `cdif:complete`, `croissant@1.1`, and `fairschema@1.0`.
 - **Typer CLI (`dartfx-xwalk`)**: `specs`, `detect`, `convert` (optional `--from`, `--rdf-format`), `assess` (optional `--from` with file), `matrix`, and `report` commands.
 - **Sphinx Documentation**: Full user guide (`overview`, `quickstart`, `architecture`, `specifications`, `assessment`, `plugins`, `cli`) and autodoc API reference.

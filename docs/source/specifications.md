@@ -10,7 +10,9 @@
 
 ### DDI-Lifecycle (`ddi-l`) & DDI-CDI (`ddi-cdi`)
 - **Versions**: `ddi-l` (`3.3`, `4.0` — default `4.0`), `ddi-cdi` (`1.0`)
-- **Direction**: Direct bridges from `ddi-c` (`DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`) and `fairschema` (`FairSchemaToDdiLifecycleBridge`, `FairSchemaToDdiCdiBridge`).
+- **Direction**:
+  - **Read (`ddi-l`)**: `DdiLifecycleReader` reads DDI-L 3.3 and 4.0 XML or `ddilifecycle` (`model` / `model_3_3`) objects into `FairMetadataIR` for conversion to any target spec.
+  - **Direct bridges**: `DdiLifecycleVersionBridge` (`ddi-l@3.3 <-> ddi-l@4.0` with `validate_ddi33_compatibility` warnings), `DdiCodebookToLifecycleBridge`, `DdiCodebookToCdiBridge`, `FairSchemaToDdiLifecycleBridge`, and `FairSchemaToDdiCdiBridge`.
 - **Extra**: `dartfx-crosswalk[ddi]` (and `dartfx-crosswalk[fairschema,ddi]` for FAIRSchema bridges).
 
 ### W3C DCAT-3 (`dcat`)
@@ -33,7 +35,7 @@
 - **Extra**: `dartfx-crosswalk[croissant]`
 - **Highlights**:
   - **Croissant 1.0**: `FileObject` + `RecordSet` per file, water-filling variable budgeting (`max_variables`), and code-list `RecordSet`s (`include_codes`, `max_codes`).
-  - **Croissant 1.1**: Adds `conformsTo: http://mlcommons.org/croissant/1.1`, `isEnumeration` on code-list record sets, `equivalentProperty` semantic concept URIs, multilingual `@language` maps, `isArray`, `rai:dataCollection`, `rai:dataCollectionType`, `rai:dataCollectionTimeFrame`, `rai:dataUseCases`, and `rai:dataPreprocessingProtocol`.
+  - **Croissant 1.1**: Adds `conformsTo: http://mlcommons.org/croissant/1.1`, `isEnumeration` on code-list record sets, `equivalentProperty` semantic concept URIs, field summary statistics (`cr:statistics`), multilingual `@language` maps, `isArray`, `rai:dataCollection`, `rai:dataCollectionType`, `rai:dataCollectionTimeFrame`, `rai:dataUseCases`, and `rai:dataPreprocessingProtocol`.
 
 ### FAIR Data JSON Schema (`fairschema`)
 - **Versions**: `1.0`
