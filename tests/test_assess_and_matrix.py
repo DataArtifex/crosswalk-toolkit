@@ -98,3 +98,29 @@ def test_composite_profile_and_version_range_resolution() -> None:
     )
     assert entry.resolve(SpecRef.parse("croissant@1.0")).match == "unmapped"
     assert entry.resolve(SpecRef.parse("croissant@1.1")).match == "exactMatch"
+
+
+def test_same_spec_version_preservation_scoring() -> None:
+    assessor = CompatibilityAssessor(MappingRegistry(load_plugins=False))
+
+    # Same-spec versions with identical or strictly richer mappings preserve 100% fidelity
+    ddi_c_25_to_26 = assessor.assess_specs("ddi-c@2.5", "ddi-c@2.6")
+    assert ddi_c_25_to_26.fidelity_score == 1.0
+    assert ddi_c_25_to_26.degraded == []
+    assert ddi_c_25_to_26.lost == []
+
+    ddi_l_33_to_40 = assessor.assess_specs("ddi-l@3.3", "ddi-l@4.0")
+    ddi_l_40_to_33 = assessor.assess_specs("ddi-l@4.0", "ddi-l@3.3")
+    assert ddi_l_33_to_40.fidelity_score == 1.0
+    assert ddi_l_40_to_33.fidelity_score == 1.0
+
+    # Backwards-compatible minor upgrade preserves 100%, while downgrade penalizes only lost 1.1 fields
+    cr_10_to_11 = assessor.assess_specs("croissant@1.0", "croissant@1.1")
+    cr_11_to_10 = assessor.assess_specs("croissant@1.1", "croissant@1.0")
+    assert cr_10_to_11.fidelity_score == 1.0
+    assert cr_10_to_11.degraded == []
+    assert cr_11_to_10.fidelity_score < 1.0
+    assert cr_11_to_10.degraded == []
+    lost_paths = {d.ir_path for d in cr_11_to_10.lost}
+    assert "structure.variables.concept_ref" in lost_paths
+    assert "multilingual.i18n" in lost_paths

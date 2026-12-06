@@ -187,6 +187,7 @@ class CompatibilityAssessor:
             present_paths=source_supported,
             src_map=src_map,
             tgt_map=tgt_map,
+            same_spec=src_ref.spec == tgt_ref.spec,
         )
 
     def assess_instance(
@@ -202,9 +203,11 @@ class CompatibilityAssessor:
             src_str = f"{src_str}@{ir.provenance.source_version}"
 
         src_map: dict[str, ResolvedMapping] = {}
+        same_spec = False
         try:
             src_ref = SpecRef.parse(src_str).resolved()
             src_map = self.registry.resolve_mappings(src_ref)
+            same_spec = src_ref.spec == tgt_ref.spec
         except Exception:
             pass
 
@@ -216,6 +219,7 @@ class CompatibilityAssessor:
             present_paths=ir.populated_paths(),
             src_map=src_map,
             tgt_map=tgt_map,
+            same_spec=same_spec,
         )
 
     def _evaluate(
@@ -226,6 +230,7 @@ class CompatibilityAssessor:
         present_paths: set[str],
         src_map: dict[str, ResolvedMapping],
         tgt_map: dict[str, ResolvedMapping],
+        same_spec: bool = False,
     ) -> CrosswalkReport:
         lost: list[FieldDiagnostic] = []
         degraded: list[FieldDiagnostic] = []
@@ -256,12 +261,20 @@ class CompatibilityAssessor:
                 )
                 evaluated_count += 1
             else:
-                weight = _MATCH_WEIGHT[tgt_rule.match]
-                total_weight += weight
-                evaluated_count += 1
-                if tgt_rule.match == "exactMatch":
+                same_spec_preserved = (
+                    same_spec
+                    and src_rule is not None
+                    and src_rule.match != "unmapped"
+                    and _MATCH_WEIGHT[tgt_rule.match] >= _MATCH_WEIGHT[src_rule.match]
+                )
+                if same_spec_preserved or tgt_rule.match == "exactMatch":
+                    total_weight += 1.0
+                    evaluated_count += 1
                     exact_count += 1
                 else:
+                    weight = _MATCH_WEIGHT[tgt_rule.match]
+                    total_weight += weight
+                    evaluated_count += 1
                     degraded.append(
                         FieldDiagnostic(
                             ir_path=path,

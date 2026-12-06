@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Hub-and-Spoke Crosswalk Engine (`CrosswalkEngine`)**: Central orchestrator converting dataset metadata via the 10-facet `FairMetadataIR` Pydantic v2 hub (`identification`, `descriptive`, `agents`, `coverage`, `access_and_rights`, `methodology`, `distributions`, `structure`, `codelists`, `provenance`) with multilingual (`I18nText`) support.
-- **Version & Profile Addressing (`SpecRef`)**: Supports `spec[@version][:profile[,profile...]]` syntax with default versions `ddi-c@2.6`, `croissant@1.1`, `dcat@3.0`, `cdif@2.0`, `fairschema@1.0`, `ddi-l@3.3`, and `ddi-cdi@1.0`.
+- **Version & Profile Addressing (`SpecRef`)**: Supports `spec[@version][:profile[,profile...]]` syntax with default versions `ddi-c@2.6`, `ddi-l@4.0`, `croissant@1.1`, `dcat@3.0`, `cdif@2.0`, `fairschema@1.0`, and `ddi-cdi@1.0`.
 - **Declarative Mapping Registry (`MappingRegistry`)**: YAML-backed mappings per specification (`ddi-c`, `ddi-l`, `ddi-cdi`, `dcat`, `cdif`, `croissant`, `fairschema`) with SKOS/SSSOM match predicates, `since_version`/`until_version` ranges, `version_overrides`, and composite profile resolution.
-- **Compatibility & Matrix Engine (`CompatibilityAssessor`)**: Static (`assess()` / `assess_compatibility()`) and instance-level (`assess_instance()`) fidelity scoring, `lost`/`degraded`/`missing_required`/`missing_recommended` diagnostics, pairwise `CompatibilityMatrix` (Markdown, CSV, LaTeX, JSON), and SSSOM TSV export.
+- **Compatibility & Matrix Engine (`CompatibilityAssessor`)**: Static (`assess()` / `assess_compatibility()`) and instance-level (`assess_instance()`) fidelity scoring with same-specification lossless preservation, `lost`/`degraded`/`missing_required`/`missing_recommended` diagnostics, pairwise `CompatibilityMatrix` (Rich console table default, Markdown, CSV, LaTeX, JSON, `--all` multi-version mode), and SSSOM TSV export.
 - **Built-in Readers & Writers**:
   - `DdiCodebookReader` / `DdiCodebookWriter` (`2.6`, `2.5`, `1.2.2`).
   - `DcatReader` (including `dataset_uri` catalog selection, `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`) / `DcatWriter` (`us`, `w3c`, `ap`, `ap-hvd`), plus public `DdiCodebookDcatConverter` & `codebook_to_dcat_graph`.

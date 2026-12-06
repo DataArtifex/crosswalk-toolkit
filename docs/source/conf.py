@@ -35,6 +35,7 @@ suppress_warnings = ["ref.python"]
 myst_enable_extensions = [
     "colon_fence",
     "deflist",
+    "dollarmath",
     "fieldlist",
     "tasklist",
 ]
