@@ -169,7 +169,8 @@ facets:
     tier: extended
   - path: codelists.frequencies
     label: Category Frequencies
-    domain: codelists
+    domain: statistics
+    tier: core
   - path: statistics.summary
     label: Variable Summary Statistics
     domain: statistics
