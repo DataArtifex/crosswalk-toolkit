@@ -75,7 +75,8 @@ class DcatWriter(SpecWriter):
             ],
         }
 
-        converter = DdiCodebookDcatConverter(profile=profile or "us")
+        effective_profile = profile or "ap-hvd"
+        converter = DdiCodebookDcatConverter(profile=effective_profile)
         graph = converter.build_graph(
             [meta_dict],
             catalog_uri=options.get("catalog_uri"),
@@ -108,7 +109,7 @@ class DcatWriter(SpecWriter):
                     if res.url:
                         graph.add((ds_uri, FOAF.page, URIRef(res.url)))
 
-            if (profile or "").lower() in {"ap", "ap-hvd"} and (
+            if effective_profile.lower() in {"ap", "ap-hvd"} and (
                 ir.access_and_rights.applicable_legislation or ir.access_and_rights.hvd_categories
             ):
 

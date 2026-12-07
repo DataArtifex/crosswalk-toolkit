@@ -32,6 +32,9 @@ def test_specref_parse_and_resolve() -> None:
     ref4 = SpecRef.parse("ddi-l")
     assert ref4.resolved().version == "4.0"
 
+    ref5 = SpecRef.parse("dcat")
+    assert str(ref5.resolved()) == "dcat@3.0:ap-hvd"
+
 
 def test_ir_populated_paths_and_i18n() -> None:
     ir = FairMetadataIR(

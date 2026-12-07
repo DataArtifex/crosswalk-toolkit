@@ -17,7 +17,7 @@
 
 ### W3C DCAT-3 (`dcat`)
 - **Versions**: `3.0`
-- **Profiles**: `us` (DCAT-US 3.0), `w3c`, `ap` (DCAT-AP), `ap-hvd` (DCAT-AP High-Value Datasets)
+- **Profiles**: `ap-hvd` (DCAT-AP High-Value Datasets — default), `ap` (DCAT-AP), `us` (DCAT-US 3.0), `w3c`
 - **Direction**: Read / Write (`DcatReader`, `DcatWriter`)
 - **Extra**: `dartfx-crosswalk[dcat]`
 - **Highlights**: Reads and writes `rdflib.Graph` (Turtle / JSON-LD), including `dcat:contactPoint`, `dcterms:bibliographicCitation`, `foaf:page`, temporal/spatial coverage, and EU HVD properties (`applicableLegislation`, `hvdCategory`). Supports `dataset_uri` in `DcatReader` to select a specific dataset from a multi-dataset catalog graph, and exports `DdiCodebookDcatConverter` and `codebook_to_dcat_graph` publicly.

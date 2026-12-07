@@ -15,7 +15,7 @@ DEFAULT_SPEC_VERSIONS: dict[str, str] = {
 }
 
 DEFAULT_SPEC_PROFILES: dict[str, str] = {
-    "dcat": "us",
+    "dcat": "ap-hvd",
     "cdif": "complete",
 }
 
