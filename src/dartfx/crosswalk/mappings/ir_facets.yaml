@@ -83,54 +83,55 @@ facets:
   - path: structure.tables
     label: Logical Tables / RecordSets
     domain: structure
-  - path: structure.variables
-    label: Variables / Columns / Fields
-    domain: structure
     tier: core
-  - path: structure.variables.name
-    label: Variable Name / Column Identifier
-    domain: structure
-    tier: core
-  - path: structure.variables.label
-    label: Variable Label
-    domain: structure
-    tier: core
-  - path: structure.variables.description
-    label: Variable Description / Notes
-    domain: structure
-    tier: core
-  - path: structure.variables.data_type
-    label: Variable Data Type
-    domain: structure
-    tier: core
-  - path: structure.variables.concept_ref
-    label: Variable Concept URI / Ontology Link
-    domain: structure
-    tier: core
-  - path: structure.variables.unit
-    label: Measurement Unit
-    domain: structure
-    tier: core
-  - path: structure.variables.measurement_level
-    label: Measurement Level / Scale
-    domain: structure
-    tier: core
-  - path: structure.variables.weight_var
-    label: Variable Weight Flag & Weight Linkage
-    domain: structure
-    tier: extended
-  - path: structure.variables.universe
-    label: Variable-Level Universe / Subpopulation
-    domain: structure
-    tier: extended
-  - path: structure.variable_groups
-    label: Variable Groups / Logical Sections
-    domain: structure
-    tier: extended
   - path: structure.relations
     label: Foreign Keys / Table Relations
     domain: structure
     tier: core
+  - path: structure.variables
+    label: Variables / Columns / Fields
+    domain: variables
+    tier: core
+  - path: structure.variables.name
+    label: Variable Name / Column Identifier
+    domain: variables
+    tier: core
+  - path: structure.variables.label
+    label: Variable Label
+    domain: variables
+    tier: core
+  - path: structure.variables.description
+    label: Variable Description / Notes
+    domain: variables
+    tier: core
+  - path: structure.variables.data_type
+    label: Variable Data Type
+    domain: variables
+    tier: core
+  - path: structure.variables.concept_ref
+    label: Variable Concept URI / Ontology Link
+    domain: variables
+    tier: core
+  - path: structure.variables.unit
+    label: Measurement Unit
+    domain: variables
+    tier: core
+  - path: structure.variables.measurement_level
+    label: Measurement Level / Scale
+    domain: variables
+    tier: core
+  - path: structure.variables.weight_var
+    label: Variable Weight Flag & Weight Linkage
+    domain: variables
+    tier: extended
+  - path: structure.variables.universe
+    label: Variable-Level Universe / Subpopulation
+    domain: variables
+    tier: extended
+  - path: structure.variable_groups
+    label: Variable Groups / Logical Sections
+    domain: variables
+    tier: extended
   - path: questions.literal
     label: Question Literal Text
     domain: questions
