@@ -192,6 +192,11 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "Croissant has no missing-value category flag."
+  - ir_path: codelists.sentinel_domains
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "Croissant does not partition substantive vs. sentinel/missing value domains."
   - ir_path: codelists.frequencies
     target_path: null
     match: unmapped

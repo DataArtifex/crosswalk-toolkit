@@ -199,6 +199,11 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "No missing-value semantics in DCAT."
+  - ir_path: codelists.sentinel_domains
+    target_path: null
+    match: unmapped
+    requirement: optional
+    loss_note: "DCAT does not model sentinel/missing value domains."
   - ir_path: codelists.frequencies
     target_path: null
     match: unmapped

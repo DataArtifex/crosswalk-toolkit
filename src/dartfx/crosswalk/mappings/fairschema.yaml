@@ -147,7 +147,11 @@ mappings:
     match: exactMatch
     requirement: optional
   - ir_path: codelists.missing_flags
-    target_path: "fair:missingValues"
+    target_path: "fair:sentinel | fair:missingValues"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.sentinel_domains
+    target_path: "oneOf/anyOf branch with fair:sentinel: true"
     match: exactMatch
     requirement: optional
   - ir_path: codelists.frequencies

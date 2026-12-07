@@ -159,8 +159,13 @@ facets:
     label: Code Lists / Categories
     domain: codelists
   - path: codelists.missing_flags
-    label: Missing-Value Category Flags
+    label: Sentinel / Missing-Value Category Flags
     domain: codelists
+    tier: core
+  - path: codelists.sentinel_domains
+    label: Sentinel Value Domains (Substantive vs. Sentinel Partitioning)
+    domain: codelists
+    tier: extended
   - path: codelists.frequencies
     label: Category Frequencies
     domain: codelists

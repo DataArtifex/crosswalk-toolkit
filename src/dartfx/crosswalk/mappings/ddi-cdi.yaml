@@ -152,6 +152,10 @@ mappings:
     target_path: "cdi:SentinelValueDomain"
     match: exactMatch
     requirement: optional
+  - ir_path: codelists.sentinel_domains
+    target_path: "cdi:SentinelValueDomain (separated from cdi:SubstantiveValueDomain)"
+    match: exactMatch
+    requirement: optional
   - ir_path: codelists.frequencies
     target_path: "cdi:CategoryStatistic"
     match: closeMatch

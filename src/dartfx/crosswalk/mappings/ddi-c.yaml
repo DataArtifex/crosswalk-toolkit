@@ -157,6 +157,11 @@ mappings:
     target_path: "dataDscr/var/catgry/@missing"
     match: exactMatch
     requirement: optional
+  - ir_path: codelists.sentinel_domains
+    target_path: "dataDscr/var/invalrng | catgry/@missing"
+    match: closeMatch
+    requirement: optional
+    loss_note: "DDI-Codebook flags missing categories and invalid ranges inline rather than via a standalone reusable SentinelValueDomain."
   - ir_path: codelists.frequencies
     target_path: "dataDscr/var/catgry/catStat[@type='freq']"
     match: exactMatch

@@ -152,7 +152,11 @@ mappings:
     match: exactMatch
     requirement: optional
   - ir_path: codelists.missing_flags
-    target_path: "Code/@isMissing"
+    target_path: "Code/@isMissing | MissingValuesRepresentation"
+    match: exactMatch
+    requirement: optional
+  - ir_path: codelists.sentinel_domains
+    target_path: "MissingValuesRepresentation / ManagedMissingValuesRepresentation"
     match: exactMatch
     requirement: optional
   - ir_path: codelists.frequencies

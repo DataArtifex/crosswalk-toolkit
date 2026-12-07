@@ -168,6 +168,15 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "Missing-value flags are dropped unless using full DDI-CDI SentinelValueDomain."
+  - ir_path: codelists.sentinel_domains
+    target_path: "cdi:SentinelValueDomain (data_description)"
+    match: closeMatch
+    requirement: optional
+    profiles:
+      discovery:
+        target_path: null
+        match: unmapped
+        loss_note: "SentinelValueDomain requires the CDIF data_description profile."
   - ir_path: codelists.frequencies
     target_path: null
     match: unmapped
