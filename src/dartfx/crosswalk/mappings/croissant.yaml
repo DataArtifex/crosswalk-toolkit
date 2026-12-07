@@ -17,6 +17,11 @@ mappings:
     match: unmapped
     requirement: optional
     loss_note: "Croissant does not use DDI URNs."
+  - ir_path: identification.identifiers
+    target_path: "schema:sameAs | schema:identifier"
+    match: closeMatch
+    requirement: optional
+    loss_note: "Supports multiple sameAs URIs / identifier strings without structured scheme typing."
   - ir_path: identification.version
     target_path: "schema:version"
     match: exactMatch

@@ -16,6 +16,10 @@ mappings:
     target_path: "codeBook/@ID | IDNo[@agency='urn']"
     match: closeMatch
     requirement: optional
+  - ir_path: identification.identifiers
+    target_path: "stdyDscr/citation/titlStmt/IDNo[@agency] (repeatable)"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "stdyDscr/citation/verStmt/version"
     match: exactMatch

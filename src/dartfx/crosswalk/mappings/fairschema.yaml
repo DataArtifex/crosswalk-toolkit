@@ -16,6 +16,10 @@ mappings:
     target_path: "fair:identifiers[scheme='urn']"
     match: exactMatch
     requirement: optional
+  - ir_path: identification.identifiers
+    target_path: "fair:identifiers (typed value/scheme list)"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "fair:version"
     match: exactMatch

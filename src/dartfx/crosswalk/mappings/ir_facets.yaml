@@ -8,6 +8,10 @@ facets:
   - path: identification.urn
     label: DDI / Persistent URN
     domain: identification
+  - path: identification.identifiers
+    label: Secondary / Alternate Identifiers (Non-DDI / Typed)
+    domain: identification
+    tier: core
   - path: identification.version
     label: Dataset Version
     domain: identification

@@ -20,6 +20,10 @@ mappings:
     target_path: "dcterms:identifier"
     match: closeMatch
     requirement: optional
+  - ir_path: identification.identifiers
+    target_path: "adms:identifier | dcterms:identifier (repeatable)"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "dcat:version"
     match: exactMatch

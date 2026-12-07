@@ -16,6 +16,10 @@ mappings:
     target_path: "cdi:Identifier"
     match: closeMatch
     requirement: optional
+  - ir_path: identification.identifiers
+    target_path: "cdi:Identifier/nonDdiIdentifier (cdi:NonDdiIdentifier)"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "cdi:VersionInformation"
     match: closeMatch

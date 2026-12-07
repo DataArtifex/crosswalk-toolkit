@@ -16,6 +16,10 @@ mappings:
     target_path: "StudyUnit/URN"
     match: exactMatch
     requirement: required
+  - ir_path: identification.identifiers
+    target_path: "UserID | Citation/InternationalIdentifier"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "StudyUnit/Version"
     match: exactMatch

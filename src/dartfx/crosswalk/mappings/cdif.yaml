@@ -19,6 +19,10 @@ mappings:
     target_path: "schema:identifier"
     match: closeMatch
     requirement: optional
+  - ir_path: identification.identifiers
+    target_path: "schema:identifier (repeatable schema:PropertyValue)"
+    match: exactMatch
+    requirement: optional
   - ir_path: identification.version
     target_path: "schema:version"
     match: exactMatch

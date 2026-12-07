@@ -369,6 +369,8 @@ class FairMetadataIR(BaseModel):
             paths.add("identification.doi")
         if self.identification.urn:
             paths.add("identification.urn")
+        if self.identification.identifiers:
+            paths.add("identification.identifiers")
         if self.identification.version:
             paths.add("identification.version")
         if self.identification.landing_page:
