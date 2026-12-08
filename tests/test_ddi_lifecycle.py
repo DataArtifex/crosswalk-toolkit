@@ -109,3 +109,89 @@ def test_ddi_lifecycle_reader_and_cross_spec_exports() -> None:
 
     res_fs = engine.convert(ddi33_xml, target_spec="fairschema")
     assert "sex" in res_fs.output.properties
+
+
+def test_ddic_to_ddil4_to_ddic_study_metadata_preservation() -> None:
+    xml_data = """<?xml version="1.0" encoding="UTF-8"?>
+<codeBook xmlns="ddi:codebook:2_5">
+  <stdyDscr>
+    <citation>
+      <titlStmt>
+        <titl>Enquête électorale française 2024 (ENEF 2024), Vague 1</titl>
+        <IDNo>doi:10.21410/7E4/AFCJAY</IDNo>
+      </titlStmt>
+      <rspStmt>
+        <AuthEnty>Sciences Po, CEVIPOF, CNRS</AuthEnty>
+      </rspStmt>
+      <prodStmt>
+        <producer>Ipsos France</producer>
+      </prodStmt>
+      <distStmt>
+        <distrbtr>data.sciencespo</distrbtr>
+        <contact email="info.cdsp@sciencespo.fr">Sciences Po, CDSP, CNRS</contact>
+      </distStmt>
+    </citation>
+    <stdyInfo>
+      <subject>
+        <keyword>Social Sciences</keyword>
+        <topcClas>POLITICS</topcClas>
+      </subject>
+      <abstract>Ce dispositif de suivi et de mesure de l'opinion.</abstract>
+      <sumDscr>
+        <timePrd date="2023-06" event="start"/>
+        <timePrd date="2023-06" event="end"/>
+        <nation>France</nation>
+        <geogUnit>France métropolitaine</geogUnit>
+        <universe>Électeurs en France métropolitaine</universe>
+      </sumDscr>
+    </stdyInfo>
+    <method>
+      <dataColl>
+        <dataCollector>Ipsos France</dataCollector>
+        <sampProc>Non-probability: Quota</sampProc>
+        <collMode>Self-administered questionnaire: Web-based (CAWI)</collMode>
+        <weight>Liste de variables de redressement utilisées.</weight>
+      </dataColl>
+    </method>
+  </stdyDscr>
+</codeBook>"""
+    engine = CrosswalkEngine(load_plugins=False)
+    study_unit = engine.convert(xml_data, "ddi-c@2.5", "ddi-l@4.0").output
+
+    ir = engine.read(study_unit)
+    assert ir.identification.doi == "doi:10.21410/7E4/AFCJAY"
+    assert pick_text(ir.descriptive.title) == "Enquête électorale française 2024 (ENEF 2024), Vague 1"
+    assert pick_text(ir.descriptive.abstract) == "Ce dispositif de suivi et de mesure de l'opinion."
+    assert ir.descriptive.keywords == ["Social Sciences"]
+    assert ir.descriptive.themes == ["POLITICS"]
+    assert [c.name for c in ir.agents.creators] == ["Sciences Po, CEVIPOF, CNRS"]
+    assert {p.name for p in ir.agents.publishers} == {"Ipsos France", "data.sciencespo"}
+    assert len(ir.agents.contact_points) == 1
+    assert ir.agents.contact_points[0].name == "Sciences Po, CDSP, CNRS"
+    assert ir.agents.contact_points[0].email == "info.cdsp@sciencespo.fr"
+    assert len(ir.coverage.temporal) == 1
+    assert ir.coverage.temporal[0].start == "2023-06"
+    assert ir.coverage.temporal[0].end == "2023-06"
+    assert ir.coverage.spatial_names == ["France", "France métropolitaine"]
+    assert pick_text(ir.coverage.universe) == "Électeurs en France métropolitaine"
+    assert pick_text(ir.methodology.sampling) == "Non-probability: Quota"
+    assert pick_text(ir.methodology.collection_mode) == "Self-administered questionnaire: Web-based (CAWI)"
+    assert ir.methodology.data_collector == "Ipsos France"
+    assert pick_text(ir.methodology.weighting) == "Liste de variables de redressement utilisées."
+
+    ddic_xml = engine.convert(study_unit, target_spec="ddi-c@2.6").output
+    for expected_tag in (
+        "<IDNo",
+        "<distrbtr>",
+        "<contact",
+        "<keyword>",
+        "<topcClas>",
+        "<timePrd",
+        "<nation>",
+        "<universe>",
+        "<dataCollector>",
+        "<sampProc>",
+        "<collMode>",
+        "<weight>",
+    ):
+        assert expected_tag in ddic_xml

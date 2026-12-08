@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from dartfx.crosswalk.ir.models import (
     FairMetadataIR,
     I18nText,
     IdentificationFacet,
+    Identifier,
     MethodologyFacet,
     ProvenanceFacet,
     StructureFacet,
@@ -74,14 +76,48 @@ def _extract_i18n(val: Any) -> I18nText | None:
             return next(iter(lang_map.values()))
         return plain[0] if plain else None
 
-    # Object wrapping string / content / literal_text
-    for attr in ("string", "content", "multilingual_string_value", "string_value", "literal_text", "text_content"):
+    # Object wrapping string / content / literal_text / name
+    for attr in (
+        "string",
+        "content",
+        "multilingual_string_value",
+        "string_value",
+        "literal_text",
+        "text_content",
+        "name",
+    ):
         sub = getattr(val, attr, None)
         if sub is not None:
             res = _extract_i18n(sub)
             if res is not None:
                 return res
     return None
+
+
+def _as_list(val: Any) -> list[Any]:
+    """Normalize a single value, list, or None into a list."""
+    if val is None:
+        return []
+    if isinstance(val, list):
+        return val
+    return [val]
+
+
+def _extract_date_str(val: Any) -> str | None:
+    """Extract an ISO or historical date string from a DDI-L date value."""
+    if val is None:
+        return None
+    if hasattr(val, "to_xml_text"):
+        txt = str(val.to_xml_text() or "").strip()
+        return txt or None
+    if hasattr(val, "non_iso_date") and getattr(val, "non_iso_date", None):
+        txt = str(val.non_iso_date).strip()
+        return txt or None
+    txt = str(val).strip()
+    return txt or None
+
+
+_EMAIL_SUFFIX_RE = re.compile(r"^(.*?)\s*\(([^()\s@]+@[^()\s@]+)\)\s*$")
 
 
 def _ref_key(obj: Any) -> str | None:
@@ -287,23 +323,66 @@ class DdiLifecycleReader(SpecReader):
         themes: list[str] = []
         creators: list[Agent] = []
         publishers: list[Agent] = []
+        contributors: list[Agent] = []
+        contact_points: list[Agent] = []
+        doi: str | None = None
+        identifiers: list[Identifier] = []
+        date_published: str | None = None
         temporal: list[TemporalRange] = []
         spatial_names: list[str] = []
         universe_text: I18nText | None = None
         license_val: str | None = None
+        collection_modes: list[str] = []
+        data_collectors: list[str] = []
 
         if study_unit is not None:
             cit = getattr(study_unit, "citation", None)
             if cit is not None:
                 title = _extract_i18n(getattr(cit, "title", None))
-                for cr in getattr(cit, "creator", None) or []:
+                for cr in _as_list(getattr(cit, "creator", None)):
                     cname = pick_text(_extract_i18n(getattr(cr, "creator_name", None) or cr))
                     if cname:
                         creators.append(Agent(name=cname, role="creator"))
-                for pub in getattr(cit, "publisher", None) or []:
+                for pub in _as_list(getattr(cit, "publisher", None)):
                     pname = pick_text(_extract_i18n(getattr(pub, "publisher_name", None) or pub))
                     if pname:
                         publishers.append(Agent(name=pname, agent_type="organization", role="publisher"))
+                for ct in _as_list(getattr(cit, "contributor", None)):
+                    ct_name = pick_text(_extract_i18n(getattr(ct, "contributor_name", None) or ct))
+                    if not ct_name:
+                        continue
+                    ct_role = pick_text(_extract_i18n(getattr(ct, "contributor_role", None)))
+                    role_lower = (ct_role or "").lower()
+                    if role_lower == "contact":
+                        m_email = _EMAIL_SUFFIX_RE.match(ct_name)
+                        if m_email:
+                            contact_points.append(
+                                Agent(
+                                    name=m_email.group(1).strip() or m_email.group(2),
+                                    email=m_email.group(2),
+                                    role="contact",
+                                )
+                            )
+                        else:
+                            contact_points.append(Agent(name=ct_name, role="contact"))
+                    else:
+                        contributors.append(Agent(name=ct_name, role=ct_role or "contributor"))
+                for ii in _as_list(getattr(cit, "international_identifier", None)):
+                    id_val = str(getattr(ii, "identifier_content", None) or "").strip()
+                    if not id_val:
+                        continue
+                    agency_val = pick_text(_extract_i18n(getattr(ii, "managing_agency", None)))
+                    is_doi = (agency_val or "").lower() == "doi" or id_val.lower().startswith("doi:")
+                    if is_doi and doi is None:
+                        doi = id_val
+                    identifiers.append(Identifier(value=id_val, scheme=agency_val, is_doi=is_doi))
+                pub_dt = getattr(cit, "publication_date", None)
+                if pub_dt is not None:
+                    date_published = _extract_date_str(
+                        getattr(pub_dt, "simple_date", None)
+                        or getattr(pub_dt, "start_date", None)
+                        or getattr(pub_dt, "historical_date", None)
+                    )
                 dc_rights = getattr(cit, "dublin_core_rights", None) or getattr(cit, "copyright", None)
                 if dc_rights:
                     license_val = pick_text(_extract_i18n(dc_rights))
@@ -312,29 +391,66 @@ class DdiLifecycleReader(SpecReader):
             if cov is not None:
                 top_cov = getattr(cov, "topical_coverage", None)
                 if top_cov is not None:
-                    for kw in getattr(top_cov, "keyword", None) or []:
+                    for kw in _as_list(getattr(top_cov, "keyword", None)):
                         ktxt = pick_text(_extract_i18n(kw))
                         if ktxt:
                             keywords.append(ktxt)
-                    for subj in getattr(top_cov, "subject", None) or []:
+                    for subj in _as_list(getattr(top_cov, "subject", None)):
                         stxt = pick_text(_extract_i18n(subj))
                         if stxt:
                             themes.append(stxt)
-                for tc in getattr(cov, "temporal_coverage", None) or []:
-                    for rd in getattr(tc, "reference_date", None) or []:
-                        s_dt = getattr(rd, "start_date", None)
-                        e_dt = getattr(rd, "end_date", None)
+                for tc in _as_list(getattr(cov, "temporal_coverage", None)):
+                    for rd in _as_list(getattr(tc, "reference_date", None)):
+                        s_dt = _extract_date_str(
+                            getattr(rd, "start_date", None)
+                            or getattr(rd, "simple_date", None)
+                            or getattr(rd, "historical_start_date", None)
+                            or getattr(rd, "historical_date", None)
+                        )
+                        e_dt = _extract_date_str(
+                            getattr(rd, "end_date", None)
+                            or getattr(rd, "simple_date", None)
+                            or getattr(rd, "historical_end_date", None)
+                            or getattr(rd, "historical_date", None)
+                        )
                         if s_dt or e_dt:
-                            temporal.append(
-                                TemporalRange(
-                                    start=str(s_dt) if s_dt else None,
-                                    end=str(e_dt) if e_dt else None,
-                                )
+                            temporal.append(TemporalRange(start=s_dt, end=e_dt))
+                for sc in _as_list(getattr(cov, "spatial_coverage", None)):
+                    for desc_item in _as_list(getattr(sc, "description", None)):
+                        desc = pick_text(_extract_i18n(desc_item))
+                        if desc and desc not in spatial_names:
+                            spatial_names.append(desc)
+            u_ref = getattr(study_unit, "universe_reference", None)
+            if u_ref is not None and universe_text is None:
+                universe_text = _extract_i18n(getattr(u_ref, "description", None) or getattr(u_ref, "label", None))
+            for dc in _as_list(getattr(study_unit, "data_collection_reference", None)):
+                meth = getattr(dc, "methodology_reference", None)
+                if meth is not None:
+                    for sp in _as_list(getattr(meth, "sampling_procedure", None)):
+                        sp_txt = pick_text(_extract_i18n(getattr(sp, "description", None) or sp))
+                        if sp_txt:
+                            sampling_texts.append(sp_txt)
+                for ce in _as_list(getattr(dc, "collection_event", None)):
+                    for moc in _as_list(getattr(ce, "mode_of_collection", None)):
+                        moc_txt = pick_text(_extract_i18n(getattr(moc, "description", None) or moc))
+                        if moc_txt:
+                            collection_modes.append(moc_txt)
+                    for org in _as_list(getattr(ce, "data_collector_organization_reference", None)):
+                        org_ident = getattr(org, "organization_identification", None)
+                        org_names = getattr(org_ident, "organization_name", None) if org_ident is not None else None
+                        org_txt = pick_text(
+                            _extract_i18n(
+                                org_names or getattr(org, "organization_name", None) or getattr(org, "label", None)
                             )
-                for sc in getattr(cov, "spatial_coverage", None) or []:
-                    desc = pick_text(_extract_i18n(getattr(sc, "description", None)))
-                    if desc:
-                        spatial_names.append(desc)
+                        )
+                        if org_txt:
+                            data_collectors.append(org_txt)
+                for pes in _as_list(getattr(dc, "processing_event_scheme_reference", None)):
+                    for pe in _as_list(getattr(pes, "processing_event_reference", None)):
+                        for wt in _as_list(getattr(pe, "weighting_reference", None)):
+                            wt_txt = pick_text(_extract_i18n(getattr(wt, "description", None) or wt))
+                            if wt_txt:
+                                weighting_texts.append(wt_txt)
 
         if study_unit is None and raw_xml_bytes is not None:
             # Resilient fallback if StudyUnit had non-strict 3.3 elements skipped by stream_ddil
@@ -490,7 +606,9 @@ class DdiLifecycleReader(SpecReader):
         return FairMetadataIR(
             identification=IdentificationFacet(
                 id=ds_id,
+                doi=doi,
                 urn=ds_urn,
+                identifiers=identifiers,
                 version=ds_ver,
             ),
             descriptive=DescriptiveFacet(
@@ -502,6 +620,8 @@ class DdiLifecycleReader(SpecReader):
             agents=AgentsFacet(
                 creators=creators,
                 publishers=publishers,
+                contributors=contributors,
+                contact_points=contact_points,
             ),
             coverage=CoverageFacet(
                 temporal=temporal,
@@ -514,10 +634,13 @@ class DdiLifecycleReader(SpecReader):
             codelists=codelists,
             methodology=MethodologyFacet(
                 sampling=sampling_texts[0] if sampling_texts else None,
+                collection_mode=collection_modes[0] if collection_modes else None,
                 weighting=weighting_texts[0] if weighting_texts else None,
+                data_collector=data_collectors[0] if data_collectors else None,
             ),
             provenance=ProvenanceFacet(
                 source_spec="ddi-l",
                 source_version=version,
+                date_published=date_published,
             ),
         )
