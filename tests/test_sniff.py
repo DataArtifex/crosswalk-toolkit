@@ -60,6 +60,15 @@ def test_detect_spec_json_formats() -> None:
     }
     assert detect_spec(socrata) == SpecRef(spec="socrata", version="2.1")
 
+    nada_micro = {"doc_desc": {"idno": "D1"}, "study_desc": {"title_statement": {"idno": "S1", "title": "Survey"}}}
+    assert detect_spec(nada_micro) == SpecRef(spec="nada", version="5.0")
+
+    nada_doc = {"document_description": {"title_statement": {"idno": "DOC1", "title": "Report"}}}
+    assert detect_spec(nada_doc) == SpecRef(spec="nada", version="5.0")
+
+    nada_env = {"dataset": {"idno": "S1", "metadata": {"study_desc": {"title_statement": {"title": "Wrapped"}}}}}
+    assert detect_spec(nada_env) == SpecRef(spec="nada", version="5.0")
+
 
 def test_detect_spec_rdf_and_errors(tmp_path: Path) -> None:
     dcat_ttl = """
@@ -144,3 +153,29 @@ def test_cli_detect_and_optional_from(tmp_path: Path) -> None:
     res_assess = runner.invoke(app, ["assess", str(in_xml), "--to", "dcat:ap-hvd"])
     assert res_assess.exit_code == 0
     assert "ddi-c" in res_assess.stdout
+
+
+def test_ir_writers_for_ddi_lifecycle_and_ddi_cdi() -> None:
+    from dartfx.crosswalk.ir.models import DistributionFile, DistributionsFacet, StructureFacet, VariableField
+
+    ir = FairMetadataIR(
+        identification=IdentificationFacet(id="NADA_TEST_1", landing_page="https://example.org/study/1"),
+        descriptive=DescriptiveFacet(title="NADA IR Study"),
+        distributions=DistributionsFacet(files=[DistributionFile(id="F1", name="data.csv")]),
+        structure=StructureFacet(
+            variables=[VariableField(id="V1", name="age", label="Age", file_id="F1", data_type="integer")]
+        ),
+    )
+    engine = CrosswalkEngine(load_plugins=False)
+    assert "ddi-l" in engine.list_writers()
+    assert "ddi-cdi" in engine.list_writers()
+
+    ddi4 = engine.write(ir, "ddi-l@4.0")
+    assert ddi4 is not None
+
+    ddi33_xml = engine.write(ir, "ddi-l@3.3")
+    assert isinstance(ddi33_xml, str)
+    assert "<" in ddi33_xml
+
+    cdi_graph = engine.write(ir, "ddi-cdi@1.0")
+    assert len(cdi_graph) > 0

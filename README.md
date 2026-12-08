@@ -31,13 +31,14 @@ It provides:
 | Spec ID | Specification | Versions | Profiles | Direction |
 | :--- | :--- | :--- | :--- | :--- |
 | `ddi-c` | DDI-Codebook | `1.2.2`, `2.5`, `2.6` *(default)* | — | Read / Write |
-| `ddi-l` | DDI-Lifecycle | `3.3`, `4.0` *(default)* | — | Direct bridge (`ddi-c`, `fairschema`) |
-| `ddi-cdi` | DDI-CDI | `1.0` | — | Direct bridge (`ddi-c`, `fairschema`) |
+| `ddi-l` | DDI-Lifecycle | `3.3`, `4.0` *(default)* | — | Read / Write + Direct bridge (`ddi-c`, `fairschema`) |
+| `ddi-cdi` | DDI-CDI | `1.0` | — | Write + Direct bridge (`ddi-c`, `fairschema`) |
 | `dcat` | W3C DCAT-3 | `3.0` | `us`, `w3c`, `ap`, `ap-hvd` | Read / Write |
 | `cdif` | CDIF 2.0 | `2.0` | `discovery`, `data_description`, `complete` | Read / Write |
 | `croissant` | MLCommons Croissant | `1.0`, `1.1` *(default)* | — | Read / Write |
 | `fairschema` | FAIR Data JSON Schema | `1.0` | — | Read / Write |
 | `socrata` *(plugin)* | Socrata SODA / View API | `2.1` | — | Read (via `dartfx-socrata`) |
+| `nada` *(plugin)* | IHSN NADA / World Bank Metadata JSON | `5.0` | — | Read (via `dartfx-nada`) |
 
 ## Installation
 

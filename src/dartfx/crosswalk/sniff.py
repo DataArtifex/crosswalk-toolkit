@@ -137,6 +137,28 @@ def _sniff_json_dict(data: dict[str, Any]) -> SpecRef | None:
     ):
         return SpecRef(spec="socrata", version="2.1")
 
+    # 7. IHSN NADA / World Bank Metadata JSON
+    _nada_blocks = (
+        "study_desc",
+        "doc_desc",
+        "document_description",
+        "table_description",
+        "series_description",
+        "project_desc",
+        "image_description",
+    )
+    candidate_dicts = [data]
+    if isinstance(data.get("metadata"), dict):
+        candidate_dicts.append(data["metadata"])
+    if isinstance(data.get("dataset"), dict):
+        ds = data["dataset"]
+        candidate_dicts.append(ds)
+        if isinstance(ds.get("metadata"), dict):
+            candidate_dicts.append(ds["metadata"])
+    for cand in candidate_dicts:
+        if any(isinstance(cand.get(k), dict) for k in _nada_blocks):
+            return SpecRef(spec="nada", version="5.0")
+
     return None
 
 

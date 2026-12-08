@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **IR-Based `DdiLifecycleWriter` (`ddi-l@4.0` / `ddi-l@3.3`) and `DdiCdiWriter` (`ddi-cdi@1.0`)**: Registered in `CrosswalkEngine` so any `SpecReader` (including plugin specs like `nada` and `socrata`) can convert to DDI-Lifecycle and DDI-CDI through `FairMetadataIR`.
+- **NADA JSON Sniffing Fallback**: `detect_spec()` recognizes World Bank / IHSN NADA metadata JSON payloads (`study_desc`, `doc_desc`, `document_description`, `table_description`, `series_description`, `project_desc`, `image_description`) as `nada@5.0`.
+
+### Fixed
+- **CDIF `MonetaryGrant.identifier`**: Wrapped `grant_number` in `Identifier` when building CDIF `MonetaryGrant` entries in `_cdif_builder.py`.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

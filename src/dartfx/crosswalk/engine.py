@@ -33,7 +33,9 @@ from dartfx.crosswalk.writers import (
     CdifWriter,
     CroissantWriter,
     DcatWriter,
+    DdiCdiWriter,
     DdiCodebookWriter,
+    DdiLifecycleWriter,
     FairSchemaWriter,
 )
 
@@ -78,6 +80,8 @@ class CrosswalkEngine:
             CroissantWriter(),
             FairSchemaWriter(),
             DdiCodebookWriter(),
+            DdiLifecycleWriter(),
+            DdiCdiWriter(),
         ):
             self.register_writer(writer)
 

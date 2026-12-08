@@ -277,10 +277,11 @@ class DdiCodebookCdifConverter:
         for fnd in _attr(meta, "funders") or []:
             ag_name = _attr(fnd, "agency")
             if ag_name:
+                grant_no = _attr(fnd, "grant_number")
                 funding_list.append(
                     typed_model(
                         MonetaryGrant(
-                            identifier=_attr(fnd, "grant_number"),
+                            identifier=typed_model(Identifier(value=str(grant_no))) if grant_no else None,
                             funder=typed_model(Organization(name=ag_name)),
                         )
                     )
