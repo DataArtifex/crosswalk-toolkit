@@ -517,7 +517,13 @@ def allocate_variables_per_file(
 ) -> tuple[list[VariableField], dict[str, Any]]:
     """Allocate variables fairly across files using water-filling when ``max_variables`` is set."""
     total = len(variables)
-    if max_variables is None or max_variables <= 0 or total <= max_variables:
+    if max_variables is not None and max_variables <= 0:
+        return [], {
+            "total_variables": total,
+            "included_variables": 0,
+            "truncated": total > 0,
+        }
+    if max_variables is None or total <= max_variables:
         return variables, {
             "total_variables": total,
             "included_variables": total,

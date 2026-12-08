@@ -194,3 +194,37 @@ def test_fairschema_multi_file_variable_collision_and_filter() -> None:
     f2_only = writer.write(ir, as_dict=True, file_id="F2")
     assert list(f2_only["properties"].keys()) == ["id"]
     assert f2_only["properties"]["id"]["type"] == "integer"
+
+
+def test_include_variables_max_variables_and_ddil_packaging() -> None:
+    engine = CrosswalkEngine(load_plugins=False)
+
+    # Croissant 1.1 with include_variables=False
+    res_cr_no_vars = engine.convert(SAMPLE_DDI_XML, "ddi-c", "croissant@1.1", include_variables=False)
+    assert not res_cr_no_vars.output.get("recordSet")
+
+    # FAIRSchema with include_variables=False and max_variables=1
+    res_fs_no_vars = engine.convert(SAMPLE_DDI_XML, "ddi-c", "fairschema", as_dict=True, include_variables=False)
+    assert res_fs_no_vars.output["properties"] == {}
+    res_fs_one = engine.convert(SAMPLE_DDI_XML, "ddi-c", "fairschema", as_dict=True, max_variables=1)
+    assert len(res_fs_one.output["properties"]) == 1
+
+    # DDI-Codebook with include_variables=False
+    res_ddic_no_vars = engine.convert(SAMPLE_DDI_XML, "ddi-c", "ddi-c@2.6", include_variables=False)
+    assert "<dataDscr" not in res_ddic_no_vars.output
+
+    # DDI-Lifecycle 3.3 and 4.0 packaging="instance" vs "resource_package" + include_variables=False
+    res_l33_rp = engine.convert(SAMPLE_DDI_XML, "ddi-c", "ddi-l@3.3", packaging="resource_package")
+    assert "ResourcePackage" in res_l33_rp.output
+    assert "StudyUnit" not in res_l33_rp.output
+
+    res_l33_no_vars = engine.convert(SAMPLE_DDI_XML, "ddi-c", "ddi-l@3.3", include_variables=False)
+    assert "LogicalProduct" not in res_l33_no_vars.output
+
+    res_l40_rp = engine.convert(SAMPLE_DDI_XML, "ddi-c", "ddi-l@4.0", packaging="resource_package")
+    assert len(res_l40_rp.output.resource_package_reference) == 1
+    assert len(res_l40_rp.output.study_unit_reference) == 0
+
+    # DDI-CDI with include_variables=False
+    res_cdi_no_vars = engine.convert(SAMPLE_DDI_XML, "ddi-c", "ddi-cdi", include_variables=False)
+    assert "InstanceVariable" not in res_cdi_no_vars.output.serialize(format="turtle")

@@ -260,10 +260,19 @@ class DdiLifecycleReader(SpecReader):
         weighting_texts: list[str] = []
         agents: list[Agent] = []
 
+        expanded_fragments: list[Any] = []
         for frag in fragments:
             tname = getattr(frag, "_cogs_type", type(frag).__name__)
+            if tname == "DDIInstance":
+                expanded_fragments.extend(_as_list(getattr(frag, "study_unit_reference", None)))
+                expanded_fragments.extend(_as_list(getattr(frag, "resource_package_reference", None)))
+            else:
+                expanded_fragments.append(frag)
+
+        for frag in expanded_fragments:
+            tname = getattr(frag, "_cogs_type", type(frag).__name__)
             key = _ref_key(frag)
-            if tname == "StudyUnit" and study_unit is None:
+            if tname in ("StudyUnit", "ResourcePackage") and study_unit is None:
                 study_unit = frag
             elif tname == "PhysicalInstance":
                 physical_instances.append(frag)

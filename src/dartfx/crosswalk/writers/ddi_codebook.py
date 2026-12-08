@@ -136,9 +136,15 @@ class DdiCodebookWriter(SpecWriter):
             if f.description:
                 _sub(ft, f"{{{ns}}}fileCont", pick_text(f.description))
 
-        if ir.structure.variables:
+        include_variables = bool(options.get("include_variables", True))
+        max_vars = options.get("max_variables")
+        vars_to_emit = list(ir.structure.variables) if include_variables else []
+        if include_variables and max_vars is not None:
+            vars_to_emit = vars_to_emit[: max(0, int(max_vars))]
+
+        if vars_to_emit:
             dd = _sub(root, f"{{{ns}}}dataDscr")
-            for v in ir.structure.variables:
+            for v in vars_to_emit:
                 v_attrib: dict[str, str] = {"ID": v.id, "name": v.name}
                 if v.file_id:
                     v_attrib["files"] = v.file_id

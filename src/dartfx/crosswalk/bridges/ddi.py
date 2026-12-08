@@ -42,14 +42,23 @@ class DdiCodebookToLifecycleBridge(DirectBridge):
         else:
             raise TypeError(f"Unsupported DDI-Codebook source type: {type(source).__name__}")
 
+        packaging = str(options.get("packaging") or "instance").strip().lower()
+        if packaging not in ("instance", "resource_package"):
+            raise ValueError(
+                f"Unsupported DDI-Lifecycle packaging '{packaging}'. Use 'instance' or 'resource_package'."
+            )
+        include_variables = bool(options.get("include_variables", True))
+        max_variables = options.get("max_variables")
         converter = CodebookToLifecycleConverter(
             codebook=cb,
             agency=str(options.get("agency") or "org.example"),
             version=str(options.get("resource_version") or "1.0.0"),
+            include_variables=include_variables,
+            max_variables=int(max_variables) if max_variables is not None else None,
         )
         if (version or "4.0").startswith("3"):
-            return converter.to_ddi33_xml()
-        return converter.to_ddi4()
+            return converter.to_ddi33_xml(packaging=packaging)  # type: ignore[arg-type]
+        return converter.to_ddi4_instance(packaging=packaging)  # type: ignore[arg-type]
 
 
 class DdiCodebookToCdiBridge(DirectBridge):
@@ -92,6 +101,7 @@ class DdiCodebookToCdiBridge(DirectBridge):
             use_skos=options.get("use_skos", True),
             max_variables=options.get("max_variables"),
             strict_ids=options.get("strict_ids", False),
+            include_variables=bool(options.get("include_variables", True)),
         )
         return graph
 

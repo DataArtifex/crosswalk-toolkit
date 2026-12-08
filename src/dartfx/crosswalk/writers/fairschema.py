@@ -32,7 +32,14 @@ class FairSchemaWriter(SpecWriter):
             ) from err
 
         file_id: str | None = options.get("file_id")
-        variables = [v for v in ir.structure.variables if file_id is None or v.file_id == file_id]
+        include_variables = bool(options.get("include_variables", True))
+        max_vars = options.get("max_variables")
+        if include_variables:
+            variables = [v for v in ir.structure.variables if file_id is None or v.file_id == file_id]
+            if max_vars is not None:
+                variables = variables[: max(0, int(max_vars))]
+        else:
+            variables = []
 
         properties: dict[str, Any] = {}
         required: list[str] = []

@@ -69,17 +69,21 @@ class CroissantWriter(SpecWriter):
                 avail = ", ".join(f.id for f in files) or "(none)"
                 raise ValueError(f"Requested file(s) {sorted(wanted)} not found. Available files: {avail}")
             files = matched
+        include_variables = bool(options.get("include_variables", True))
         if not files and ir.structure.variables:
             from dartfx.crosswalk.ir.models import DistributionFile
 
             files = [DistributionFile(id="F1", name=f"{ds_id}.csv", media_type="text/csv")]
-        if not files or not ir.structure.variables:
+        if include_variables and (not files or not ir.structure.variables):
             raise ValueError("Croissant metadata requires tabular file and variable metadata.")
 
         selected_file_ids = {f.id for f in files}
-        candidate_vars = [v for v in ir.structure.variables if (v.file_id or files[0].id) in selected_file_ids]
-        max_vars = options.get("max_variables")
-        selected_vars, _ = allocate_variables_per_file(candidate_vars, max_variables=max_vars)
+        if include_variables and files:
+            candidate_vars = [v for v in ir.structure.variables if (v.file_id or files[0].id) in selected_file_ids]
+            max_vars = options.get("max_variables")
+            selected_vars, _ = allocate_variables_per_file(candidate_vars, max_variables=max_vars)
+        else:
+            selected_vars = []
         include_codes = bool(options.get("include_codes", True))
         max_codes = int(options.get("max_codes", 100))
 
@@ -203,15 +207,16 @@ class CroissantWriter(SpecWriter):
 
                 fields.append(field)
 
-            record_sets.append(
-                mlc.RecordSet(
-                    ctx=context,
-                    id=rs_id,
-                    name=f.name,
-                    description=pick_text(f.description),
-                    fields=fields,
+            if fields:
+                record_sets.append(
+                    mlc.RecordSet(
+                        ctx=context,
+                        id=rs_id,
+                        name=f.name,
+                        description=pick_text(f.description),
+                        fields=fields,
+                    )
                 )
-            )
 
         meta_name: Any = (
             to_i18n_dict(ir.descriptive.title)
