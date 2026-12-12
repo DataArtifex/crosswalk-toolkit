@@ -131,3 +131,8 @@ The standalone **interactive HTML explorer** (`--format html`, zero external CDN
 - **Domain Coverage Heatmap**: Domain × Standard coverage percentages and mapped counts; click any domain cell to jump straight to its properties.
 - **Pairwise Compatibility Matrix**: Interactive `Source → Target` fidelity heatmap; click any cell to inspect exact **Preserved**, **Degraded**, **Lost**, and **Missing Required** fields for that conversion pair.
 - **Standards Overview**: Per-standard stacked breakdown bars (`Exact / Close / Broad / Narrow / Unmapped`), weighted scores, and profile constraint counts, plus built-in client-side CSV/JSON export and light/dark theme toggle.
+
+## Assessment vs. Validation
+
+- **`assess` (`CrosswalkReport`)**: Evaluates *mapping fidelity and loss* between a source specification and a target specification (or populated IR instance).
+- **`validate` (`ValidationReport`)**: Evaluates the *generated target artifact itself* for Level 1 (`schema`) validity and Level 2 (`profile`) conformance and quality scoring via `CrosswalkEngine.validate()` and `dartfx-xwalk validate`.

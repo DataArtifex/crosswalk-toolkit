@@ -128,3 +128,21 @@ Options:
 - `--title`: Custom title for the HTML explorer.
 - `--paths` / `--no-paths`: Include or omit native element paths in Markdown cells.
 - `--output` / `-o`: Custom output file path (defaults to `./crosswalk_report.<ext>` for non-table formats; pass `-` to print to stdout).
+
+## `validate`
+
+Validate one or more metadata files against Level 1 (`schema`) and Level 2 (`profile`) rules using the unified `dartfx.utils.validation.ValidationReport` format.
+
+```bash
+dartfx-xwalk validate <paths...> [OPTIONS]
+```
+
+Options:
+- `--spec, -s`: Specification reference (auto-detected if omitted).
+- `--profile, -p`: Profile override (e.g. `ap-hvd`, `cessda`, `rai`, `recommended`).
+- `--strict`: Treat warnings as errors for `valid` / `profile_conforms`.
+- `--no-profile`: Run Level 1 schema checks only.
+- `--no-shacl`: Skip pySHACL validation where supported.
+- `--max-issues`: Maximum number of issues emitted per report (default: `200`).
+- `--format, -f`: `markdown` (default) or `json`.
+- `--workers, -w`: Parallel worker processes for batch validation (default: `1`).

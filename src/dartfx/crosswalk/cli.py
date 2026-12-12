@@ -412,3 +412,97 @@ def report_cmd(
         output=output,
         default_filename=_REPORT_DEFAULT_FILENAMES[fmt],
     )
+
+
+def _validate_one_file(args: tuple[str, str | None, str | None, bool, bool, bool, int]) -> tuple[str, str]:
+    """Worker function for single-file and multiprocessing batch validation."""
+    path_str, spec, profile, strict, include_profile, include_shacl, max_issues = args
+    engine = CrosswalkEngine()
+    rep = engine.validate(
+        Path(path_str),
+        spec=spec,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        max_issues=max_issues,
+    )
+    return path_str, rep.model_dump_json()
+
+
+@app.command("validate")
+def validate_cmd(
+    paths: Annotated[list[Path], typer.Argument(help="One or more metadata files to validate.")],
+    spec: Annotated[
+        str | None,
+        typer.Option("--spec", "-s", help="Specification ref (auto-detected if omitted)."),
+    ] = None,
+    profile: Annotated[
+        str | None,
+        typer.Option("--profile", "-p", help="Profile identifier (overrides any profile in --spec)."),
+    ] = None,
+    strict: Annotated[
+        bool,
+        typer.Option("--strict", help="Treat warnings as errors for valid / profile_conforms."),
+    ] = False,
+    no_profile: Annotated[
+        bool,
+        typer.Option("--no-profile", help="Run Level 1 schema validation only (skip Level 2 profile rules)."),
+    ] = False,
+    no_shacl: Annotated[
+        bool,
+        typer.Option("--no-shacl", help="Skip pySHACL validation where supported."),
+    ] = False,
+    max_issues: Annotated[
+        int,
+        typer.Option("--max-issues", help="Maximum number of issues returned per report."),
+    ] = 200,
+    fmt: Annotated[
+        Literal["markdown", "json"],
+        typer.Option("--format", "-f", help="Report output format: markdown (default) or json."),
+    ] = "markdown",
+    workers: Annotated[
+        int,
+        typer.Option("--workers", "-w", min=1, help="Number of parallel worker processes for batch validation."),
+    ] = 1,
+) -> None:
+    """Validate one or more metadata files against schema and profile rules."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    from dartfx.utils.validation import MultiSpecValidationReport, ValidationReport
+
+    include_profile = not no_profile
+    include_shacl = not no_shacl
+
+    missing = [str(p) for p in paths if not p.is_file()]
+    if missing:
+        console.print(f"[red]File(s) not found: {', '.join(missing)}[/red]")
+        raise typer.Exit(code=1)
+
+    tasks = [(str(p), spec, profile, strict, include_profile, include_shacl, max_issues) for p in paths]
+
+    reports: dict[str, ValidationReport] = {}
+    try:
+        if workers > 1 and len(tasks) > 1:
+            with ProcessPoolExecutor(max_workers=min(workers, len(tasks))) as pool:
+                for path_str, payload_json in pool.map(_validate_one_file, tasks):
+                    reports[path_str] = ValidationReport.model_validate_json(payload_json)
+        else:
+            for t in tasks:
+                path_str, payload_json = _validate_one_file(t)
+                reports[path_str] = ValidationReport.model_validate_json(payload_json)
+    except (ValueError, ImportError) as err:
+        console.print(f"[red]Validation error: {err}[/red]")
+        raise typer.Exit(code=1) from err
+
+    if len(reports) == 1:
+        single = next(iter(reports.values()))
+        typer.echo(single.to_json() if fmt == "json" else single.to_markdown())
+        has_failure = not single.summary.valid or (single.summary.profile_conforms is False)
+    else:
+        multi = MultiSpecValidationReport(subject=f"{len(reports)} files", reports=reports)
+        typer.echo(multi.to_json() if fmt == "json" else multi.to_markdown())
+        has_failure = any((not r.summary.valid) or (r.summary.profile_conforms is False) for r in reports.values())
+
+    if has_failure:
+        raise typer.Exit(code=1)

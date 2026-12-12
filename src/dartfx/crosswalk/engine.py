@@ -8,7 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 from dartfx.crosswalk.assess import CompatibilityAssessor, CompatibilityMatrix, CrosswalkReport
-from dartfx.crosswalk.base import DirectBridge, SpecReader, SpecWriter
+from dartfx.crosswalk.base import DirectBridge, SpecReader, SpecValidator, SpecWriter
 from dartfx.crosswalk.bridges.ddi import (
     DdiCodebookToCdiBridge,
     DdiCodebookToLifecycleBridge,
@@ -29,6 +29,15 @@ from dartfx.crosswalk.registry import MappingRegistry
 from dartfx.crosswalk.report import CrosswalkCoverageReport, build_coverage_report
 from dartfx.crosswalk.sniff import detect_spec as _detect_spec
 from dartfx.crosswalk.spec import SpecRef
+from dartfx.crosswalk.validators import (
+    CdifValidator,
+    CroissantValidator,
+    DcatValidator,
+    DdiCdiValidator,
+    DdiCodebookValidator,
+    DdiLifecycleValidator,
+    FairSchemaValidator,
+)
 from dartfx.crosswalk.writers import (
     CdifWriter,
     CroissantWriter,
@@ -38,6 +47,7 @@ from dartfx.crosswalk.writers import (
     DdiLifecycleWriter,
     FairSchemaWriter,
 )
+from dartfx.utils.validation import ValidationReport
 
 
 class CrosswalkResult(BaseModel):
@@ -59,6 +69,7 @@ class CrosswalkEngine:
         self._readers: dict[str, SpecReader] = {}
         self._writers: dict[str, SpecWriter] = {}
         self._bridges: dict[tuple[str, str], DirectBridge] = {}
+        self._validators: dict[str, SpecValidator] = {}
         self._register_builtins()
         if load_plugins:
             self._load_plugin_readers()
@@ -94,6 +105,17 @@ class CrosswalkEngine:
         ):
             self.register_bridge(bridge)
 
+        for validator in (
+            DcatValidator(),
+            CdifValidator(),
+            CroissantValidator(),
+            DdiCodebookValidator(),
+            DdiLifecycleValidator(),
+            DdiCdiValidator(),
+            FairSchemaValidator(),
+        ):
+            self.register_validator(validator)
+
     def _load_plugin_readers(self) -> None:
         try:
             eps = metadata.entry_points(group="dartfx.crosswalk.readers")
@@ -119,6 +141,45 @@ class CrosswalkEngine:
     def register_bridge(self, bridge: DirectBridge) -> None:
         """Register a direct fast-path bridge between ``source_spec`` and ``target_spec``."""
         self._bridges[(bridge.source_spec, bridge.target_spec)] = bridge
+
+    def register_validator(self, validator: SpecValidator) -> None:
+        """Register a ``SpecValidator`` for ``validator.spec_id``."""
+        self._validators[validator.spec_id] = validator
+
+    def list_validators(self) -> list[str]:
+        """Return registered validator specification IDs."""
+        return sorted(self._validators.keys())
+
+    def validate(
+        self,
+        payload: Any,
+        spec: str | SpecRef | None = None,
+        *,
+        profile: str | None = None,
+        strict: bool = False,
+        include_profile: bool = True,
+        include_shacl: bool = True,
+        max_issues: int = 200,
+    ) -> ValidationReport:
+        """Validate ``payload`` against its specification and profile rules.
+
+        Auto-detects ``spec`` via :meth:`detect_spec` when omitted. An explicit
+        ``profile`` overrides any profile component present in ``spec``.
+        """
+        ref = self.detect_spec(payload) if spec is None else SpecRef.parse(spec).resolved()
+        if ref.spec not in self._validators:
+            raise ValueError(f"No validator registered for specification '{ref.spec}'.")
+        validator = self._validators[ref.spec]
+        effective_profile = profile if profile is not None else ref.profile
+        return validator.validate(
+            payload,
+            version=ref.version,
+            profile=effective_profile,
+            strict=strict,
+            include_profile=include_profile,
+            include_shacl=include_shacl,
+            max_issues=max_issues,
+        )
 
     def list_readers(self) -> list[str]:
         """Return registered reader specification IDs."""

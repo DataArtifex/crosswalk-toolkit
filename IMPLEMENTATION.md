@@ -20,3 +20,10 @@
 - `bridges/ddi.py`: Direct fast-path bridges (`ddi-c -> ddi-l`, `ddi-c -> ddi-cdi`, `fairschema -> ddi-l`, `fairschema -> ddi-cdi`).
 - `engine.py`: `CrosswalkEngine` with `detect_spec()`, `read()`, `write()`, `convert()`, `assess()`, `assess_compatibility()`, `assess_instance()`, `generate_matrix()`, and `importlib.metadata.entry_points` discovery (`dartfx.crosswalk.readers`, `dartfx.crosswalk.writers`, `dartfx.crosswalk.mappings`).
 - `cli.py`: Typer CLI registered as `dartfx-xwalk` (`specs`, `detect`, `convert`, `assess`, `matrix`) with optional `--from` auto-sniffing and `--rdf-format` support.
+
+## Validation Dispatchers (`src/dartfx/crosswalk/validators/`)
+
+- `SpecValidator` ABC in `base.py` defines the unified validation contract returning `dartfx.utils.validation.ValidationReport`.
+- Seven built-in dispatchers delegate directly to each toolkit's native validator (`dcat`, `cdif`, `croissant`, `ddi-c`, `ddi-l`, `ddi-cdi`, `fairschema`).
+- `CrosswalkEngine.validate()` auto-detects `spec` when omitted and inherits `profile` from `SpecRef` unless overridden.
+- `dartfx-xwalk validate` supports single-file and multiprocessing batch (`--workers N` via `ProcessPoolExecutor`) validation.

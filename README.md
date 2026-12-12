@@ -149,3 +149,21 @@ hatch run docs:build
 ## Contributing
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## Artifact Validation (`CrosswalkEngine.validate()` & `dartfx-xwalk validate`)
+
+In addition to mapping fidelity assessment (`assess`), `crosswalk-toolkit` dispatches two-level artifact validation (`schema` + `profile`) directly to the underlying toolkits and returns a unified `dartfx.utils.validation.ValidationReport` (JSON or Markdown):
+
+```bash
+dartfx-xwalk validate dataset.ttl --spec dcat:ap-hvd --format markdown
+dartfx-xwalk validate study.xml --profile cessda --strict --format json
+dartfx-xwalk validate dir/*.xml --workers 4 --format markdown
+```
+
+```python
+from dartfx.crosswalk import CrosswalkEngine
+
+engine = CrosswalkEngine()
+report = engine.validate("dataset.ttl", spec="dcat:ap-hvd")
+print(report.to_markdown())
+```

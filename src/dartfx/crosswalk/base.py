@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from dartfx.crosswalk.ir.models import FairMetadataIR
+from dartfx.utils.validation import ValidationReport
 
 
 class SpecReader(ABC):
@@ -62,3 +63,24 @@ class DirectBridge(ABC):
         **options: Any,
     ) -> Any:
         """Directly convert ``source`` into the target representation."""
+
+
+class SpecValidator(ABC):
+    """Validates a metadata artifact against its specification and profile rules."""
+
+    spec_id: str
+    supported_profiles: tuple[str, ...] = ()
+
+    @abstractmethod
+    def validate(
+        self,
+        payload: Any,
+        *,
+        version: str | None = None,
+        profile: str | None = None,
+        strict: bool = False,
+        include_profile: bool = True,
+        include_shacl: bool = True,
+        max_issues: int = 200,
+    ) -> ValidationReport:
+        """Validate ``payload`` and return a unified ``ValidationReport``."""
