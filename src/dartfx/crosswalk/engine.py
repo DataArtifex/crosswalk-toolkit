@@ -299,6 +299,11 @@ class CrosswalkEngine:
         ir = self.read(source, source_spec)
         return self.assessor.assess_instance(ir, target_spec)
 
+    def _default_ref_for_doc(self, doc: Any) -> SpecRef:
+        base = SpecRef.parse(doc.spec).resolved()
+        version = base.version or doc.default_version or (doc.versions[0] if doc.versions else None)
+        return SpecRef(spec=base.spec, version=version, profile=base.profile)
+
     def _resolve_spec_list(
         self,
         specs: list[str | SpecRef] | None = None,
@@ -319,7 +324,7 @@ class CrosswalkEngine:
                     target_specs.append(ref)
 
             for d in self.registry.list_specs():
-                default_ref = SpecRef.parse(d.spec).resolved()
+                default_ref = self._default_ref_for_doc(d)
                 _add(default_ref)
                 if include_all_versions and d.versions:
                     for ver in d.versions:
@@ -334,7 +339,7 @@ class CrosswalkEngine:
                     for prof in d.profiles:
                         _add(SpecRef(spec=d.spec, version=default_ref.version, profile=prof))
             return target_specs
-        return [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
+        return [self._default_ref_for_doc(d) for d in self.registry.list_specs()]
 
     def generate_matrix(
         self,
@@ -363,7 +368,7 @@ class CrosswalkEngine:
         )
         default_spec_labels: list[str] | None = None
         if specs is None and (include_all_versions or include_all_profiles):
-            default_spec_labels = [str(SpecRef.parse(d.spec).resolved()) for d in self.registry.list_specs()]
+            default_spec_labels = [str(self._default_ref_for_doc(d)) for d in self.registry.list_specs()]
         return build_coverage_report(
             self.assessor,
             target_specs,

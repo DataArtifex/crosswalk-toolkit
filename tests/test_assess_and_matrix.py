@@ -205,6 +205,13 @@ def test_coverage_report_formats_and_domain_filter() -> None:
     assert "ddi-l@3.3" in all_rep.specs
     assert "dcat@3.0:us" in all_rep.specs
     assert "cdif@2.0:discovery" in all_rep.specs
+    # Plugin specs should never appear as both versionless and versioned duplicates
+    spec_set = set(all_rep.specs)
+    for base in ("socrata", "nada", "dataverse"):
+        versioned = [s for s in spec_set if s.startswith(f"{base}@")]
+        if versioned:
+            assert base not in spec_set
+            assert all(v in all_rep.default_specs for v in versioned[:1])
     all_html = all_rep.to_html()
     assert "secondary-spec-pills" in all_html
     assert "DEFAULT_SPEC_SET" in all_html
