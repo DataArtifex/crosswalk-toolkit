@@ -198,6 +198,18 @@ def test_coverage_report_formats_and_domain_filter() -> None:
     assert "practices.variable_cascade" in {r.ir_path for r in ext_rep.rows}
     assert "structure.variables.name" in {r.ir_path for r in core_rep.rows}
 
+    # All versions & profiles with canonical defaults flagged separately
+    all_rep = engine.generate_report(include_all_versions=True, include_all_profiles=True)
+    assert "ddi-l@4.0" in all_rep.default_specs
+    assert "ddi-l@3.3" not in all_rep.default_specs
+    assert "ddi-l@3.3" in all_rep.specs
+    assert "dcat@3.0:us" in all_rep.specs
+    assert "cdif@2.0:discovery" in all_rep.specs
+    all_html = all_rep.to_html()
+    assert "secondary-spec-pills" in all_html
+    assert "DEFAULT_SPEC_SET" in all_html
+    assert "Defaults only" in all_html
+
 
 def test_cli_report_command(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner

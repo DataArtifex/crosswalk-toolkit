@@ -304,17 +304,35 @@ class CrosswalkEngine:
         specs: list[str | SpecRef] | None = None,
         *,
         include_all_versions: bool = False,
+        include_all_profiles: bool = False,
     ) -> list[SpecRef | str]:
         if specs:
             return list(specs)
-        if include_all_versions:
+        if include_all_versions or include_all_profiles:
             target_specs: list[SpecRef | str] = []
+            seen: set[str] = set()
+
+            def _add(ref: SpecRef) -> None:
+                key = str(ref)
+                if key not in seen:
+                    seen.add(key)
+                    target_specs.append(ref)
+
             for d in self.registry.list_specs():
-                if d.versions:
+                default_ref = SpecRef.parse(d.spec).resolved()
+                _add(default_ref)
+                if include_all_versions and d.versions:
                     for ver in d.versions:
-                        target_specs.append(SpecRef(spec=d.spec, version=ver))
-                else:
-                    target_specs.append(SpecRef.parse(d.spec).resolved())
+                        _add(
+                            SpecRef(
+                                spec=d.spec,
+                                version=ver,
+                                profile=default_ref.profile if ver == default_ref.version else None,
+                            )
+                        )
+                if include_all_profiles and d.profiles:
+                    for prof in d.profiles:
+                        _add(SpecRef(spec=d.spec, version=default_ref.version, profile=prof))
             return target_specs
         return [SpecRef.parse(d.spec).resolved() for d in self.registry.list_specs()]
 
@@ -333,14 +351,23 @@ class CrosswalkEngine:
         specs: list[str | SpecRef] | None = None,
         *,
         include_all_versions: bool = False,
+        include_all_profiles: bool = False,
         domains: list[str] | None = None,
         tier: Literal["all", "core", "extended"] = "all",
     ) -> CrosswalkCoverageReport:
         """Generate an in-depth property-by-standard crosswalk coverage report."""
-        target_specs = self._resolve_spec_list(specs, include_all_versions=include_all_versions)
+        target_specs = self._resolve_spec_list(
+            specs,
+            include_all_versions=include_all_versions,
+            include_all_profiles=include_all_profiles,
+        )
+        default_spec_labels: list[str] | None = None
+        if specs is None and (include_all_versions or include_all_profiles):
+            default_spec_labels = [str(SpecRef.parse(d.spec).resolved()) for d in self.registry.list_specs()]
         return build_coverage_report(
             self.assessor,
             target_specs,
+            default_specs=default_spec_labels,
             domains=domains,
             tier=tier,
         )

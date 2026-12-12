@@ -90,6 +90,7 @@ class CrosswalkCoverageReport(BaseModel):
 
     generated_at: str = Field(default_factory=lambda: datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"))
     specs: list[str]
+    default_specs: list[str] = Field(default_factory=list)
     domains: list[str]
     spec_summaries: list[SpecCoverageSummary]
     domain_summaries: list[DomainSummary]
@@ -226,6 +227,7 @@ def build_coverage_report(
     assessor: CompatibilityAssessor,
     specs: list[SpecRef | str],
     *,
+    default_specs: list[str] | None = None,
     domains: list[str] | None = None,
     tier: Literal["all", "core", "extended"] = "all",
 ) -> CrosswalkCoverageReport:
@@ -373,6 +375,7 @@ def build_coverage_report(
 
     return CrosswalkCoverageReport(
         specs=resolved_labels,
+        default_specs=list(default_specs) if default_specs is not None else list(resolved_labels),
         domains=domain_order,
         spec_summaries=spec_summaries,
         domain_summaries=domain_summaries,
