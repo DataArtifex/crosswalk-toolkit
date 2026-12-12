@@ -1,6 +1,6 @@
 # Writing Plugins
 
-`dartfx-crosswalk` discovers external specification readers, writers, and declarative YAML mappings at runtime via standard Python `importlib.metadata` entry points. This allows proprietary or domain-specific toolkits (such as `dartfx-socrata`) to integrate with `CrosswalkEngine` without creating circular dependencies.
+`dartfx-crosswalk` discovers external specification readers, writers, and declarative YAML mappings at runtime via standard Python `importlib.metadata` entry points. This allows proprietary or domain-specific toolkits (such as `dartfx-socrata`, `dartfx-nada`, and `dartfx-dataverse`) to integrate with `CrosswalkEngine` without creating circular dependencies.
 
 ## 1. Implement `SpecReader` / `SpecWriter`
 
@@ -52,4 +52,4 @@ assert "my_spec" in engine.list_readers()
 result = engine.convert(payload, "my_spec", "croissant@1.1")
 ```
 
-See `dartfx-socrata` (`src/dartfx/socrata/crosswalk.py`) for a complete production plugin example.
+See `dartfx-socrata` (`src/dartfx/socrata/crosswalk.py`), `dartfx-nada` (`src/dartfx/nada/crosswalk.py`), and `dartfx-dataverse` (`src/dartfx/dataverse/crosswalk.py`, `dataverse@6.0`) for complete production plugin examples.

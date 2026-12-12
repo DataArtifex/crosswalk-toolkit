@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-12
+
+### Added
+- **Dataverse JSON & `DataverseDataset` Sniffing**: `detect_spec()` in `dartfx.crosswalk.sniff` now recognizes Dataverse metadata JSON payloads (Native API `data.latestVersion.metadataBlocks`, `exporter=dataverse_json` `datasetVersion.metadataBlocks`, and bare `datasetVersion` dicts) as well as `DataverseDataset` instances as `dataverse@6.0`.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

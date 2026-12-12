@@ -159,6 +159,24 @@ def _sniff_json_dict(data: dict[str, Any]) -> SpecRef | None:
         if any(isinstance(cand.get(k), dict) for k in _nada_blocks):
             return SpecRef(spec="nada", version="5.0")
 
+    # 8. Dataverse Metadata JSON (Native API envelope, dataverse_json export, or bare datasetVersion)
+    dv_candidates: list[Any] = [data]
+    if isinstance(data.get("datasetVersion"), dict):
+        dv_candidates.append(data["datasetVersion"])
+    if isinstance(data.get("latestVersion"), dict):
+        dv_candidates.append(data["latestVersion"])
+    data_block = data.get("data")
+    if isinstance(data_block, dict):
+        if isinstance(data_block.get("latestVersion"), dict):
+            dv_candidates.append(data_block["latestVersion"])
+        if isinstance(data_block.get("datasetVersion"), dict):
+            dv_candidates.append(data_block["datasetVersion"])
+    for cand in dv_candidates:
+        mb = cand.get("metadataBlocks") if isinstance(cand, dict) else None
+        citation = mb.get("citation") if isinstance(mb, dict) else None
+        if isinstance(citation, dict) and isinstance(citation.get("fields"), list):
+            return SpecRef(spec="dataverse", version="6.0")
+
     return None
 
 
@@ -179,6 +197,8 @@ def _sniff_python_object(source: Any) -> SpecRef | None:
         "socrata" in mod_name and hasattr(source, "data") and hasattr(source, "server")
     ):
         return SpecRef(spec="socrata", version="2.1")
+    if cls_name == "DataverseDataset" or ("dataverse" in mod_name and hasattr(source, "build_metadata")):
+        return SpecRef(spec="dataverse", version="6.0")
 
     # rdflib.Graph
     if hasattr(source, "triples") and hasattr(source, "subjects"):
