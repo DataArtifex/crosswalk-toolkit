@@ -188,7 +188,14 @@ def _allocate_variables(
 class DdiCodebookCdifConverter:
     """Converter mapping canonical DDI-Codebook metadata (``CodebookMetadata``) to CDIF 2.0 models."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        api_service_type: str | None = None,
+        api_endpoint_name: str | None = None,
+    ) -> None:
+        self.api_service_type = api_service_type
+        self.api_endpoint_name = api_endpoint_name
         self.last_allocation_stats: dict[str, Any] = {}
 
     def _build_agents(self, agents: list[Any]) -> list[Organization]:
@@ -386,18 +393,31 @@ class DdiCodebookCdifConverter:
                     )
                 )
             )
+            service_type = self.api_service_type or _attr(meta, "api_service_type")
+            endpoint_name = self.api_endpoint_name or _attr(meta, "api_endpoint_name")
+            if not service_type or not endpoint_name:
+                if "/api/datasets/" in json_url:
+                    service_type = service_type or "Dataverse REST API"
+                    endpoint_name = endpoint_name or "Dataverse Dataset JSON Endpoint"
+                elif "/api/catalog/" in json_url:
+                    service_type = service_type or "IHSN NADA REST API"
+                    endpoint_name = endpoint_name or "NADA Study JSON Endpoint"
+                else:
+                    service_type = service_type or "Repository REST API"
+                    endpoint_name = endpoint_name or "Dataset JSON Metadata Endpoint"
+            action_name = "Query Study Metadata" if "NADA" in service_type else "Query Dataset Metadata"
             distributions.append(
                 typed_model(
                     WebAPI(
-                        service_type="IHSN NADA REST API",
+                        service_type=service_type,
                         terms_of_service=_attr(meta, "data_access_url") or _attr(meta, "catalog_url") or landing_page,
                         potential_action=[
                             typed_model(
                                 Action(
-                                    name="Query Study Metadata",
+                                    name=action_name,
                                     target=typed_model(
                                         EntryPoint(
-                                            name="NADA Study JSON Endpoint",
+                                            name=endpoint_name,
                                             url_template=json_url,
                                             http_method="GET",
                                             content_type="application/json",

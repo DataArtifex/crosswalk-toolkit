@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-16
+
+### Fixed
+- **CDIF `WebAPI` Distribution Labels**: Parameterized `DdiCodebookCdifConverter.__init__` with optional `api_service_type` and `api_endpoint_name` and added URL-based fallback inference (`/api/datasets/` → `Dataverse REST API`, `/api/catalog/` → `IHSN NADA REST API`, otherwise `Repository REST API`) so Dataverse and generic repositories are no longer mislabeled as `IHSN NADA REST API`.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
